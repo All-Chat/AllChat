@@ -1,41 +1,107 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { createHash } from 'crypto';
 
 export const runtime = 'nodejs';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const META_GRAPH_API_VERSION = 'v25.0';
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+function sha256(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function normaliseName(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z]/g, '');
+}
+
+function getCookie(cookieHeader: string, name: string): string | undefined {
+  const item = cookieHeader
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
+
+  if (!item) return undefined;
+
+  const value = item.slice(name.length + 1);
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+async function sendMetaLead(input: {
+  eventId: string;
+  eventSourceUrl: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  clientIp?: string;
+  userAgent?: string;
+  fbp?: string;
+  fbc?: string;
+}): Promise<boolean> {
+  const pixelId = process.env.META_PIXEL_ID;
+  const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
+
+  // Do not fail the lead form if CAPI credentials have not been configured yet.
+  if (!pixelId || !accessToken) {
+    console.warn('Meta CAPI skipped: META_PIXEL_ID or META_CAPI_ACCESS_TOKEN is missing.');
+    return false;
+  }
+
+  const userData: Record<string, unknown> = {
+    em: [sha256(input.email.trim().toLowerCase())],
+    ph: [sha256(`91${input.phone.replace(/\D/g, '').replace(/^91/, '')}`)],
+    fn: [sha256(normaliseName(input.firstName))],
+  };
+
+  const lastName = normaliseName(input.lastName);
+  if (lastName) userData.ln = [sha256(lastName)];
+  if (input.clientIp) userData.client_ip_address = input.clientIp;
+  if (input.userAgent) userData.client_user_agent = input.userAgent;
+  if (input.fbp) userData.fbp = input.fbp;
+  if (input.fbc) userData.fbc = input.fbc;
+
+  const event = {
+    event_name: 'Lead',
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: input.eventId,
+    action_source: 'website',
+    event_source_url: input.eventSourceUrl,
+    user_data: userData,
+  };
+
+  const endpoint = `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(accessToken)}`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      data: [event],
+      ...(process.env.META_TEST_EVENT_CODE
+        ? { test_event_code: process.env.META_TEST_EVENT_CODE }
+        : {}),
+    }),
+    cache: 'no-store',
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error('Meta CAPI request failed:', result);
+    return false;
+  }
+
+  console.info('Meta CAPI Lead accepted:', {
+    events_received: result.events_received,
+    fbtrace_id: result.fbtrace_id,
+  });
+  return true;
 }
 
 export async function POST(request: NextRequest) {
   try {
-    // Check API key
-    if (!process.env.RESEND_API_KEY) {
-      return NextResponse.json(
-        { error: 'Resend API key is missing. Please check .env.local.' },
-        { status: 500 }
-      );
-    }
-
-    // Sender email
-    const from = process.env.RESEND_FROM_EMAIL;
-
-    if (!from) {
-      return NextResponse.json(
-        { error: 'Sender email is not configured.' },
-        { status: 500 }
-      );
-    }
-
-    // Read form data
     const body = await request.json();
 
     const firstName = String(body.firstName ?? '').trim();
@@ -43,143 +109,122 @@ export async function POST(request: NextRequest) {
     const service = String(body.service ?? '').trim();
     const phone = String(body.phone ?? '').replace(/\D/g, '');
     const email = String(body.email ?? '').trim();
+    const eventId = String(body.event_id ?? '').trim();
 
-    // Validate required fields
-    if (!firstName || !service || !email || !phone) {
+    if (!firstName || !service || !phone || !email) {
       return NextResponse.json(
-        { error: 'Please complete all required fields.' },
+        { success: false, error: 'Please fill all required fields.' },
+        { status: 400 }
+      );
+    }
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+      return NextResponse.json(
+        { success: false, error: 'Please enter a valid 10-digit phone number.' },
         { status: 400 }
       );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { error: 'Please enter a valid email address.' },
+        { success: false, error: 'Please enter a valid email address.' },
         { status: 400 }
       );
     }
 
-    if (!/^\d{10}$/.test(phone)) {
+    if (!eventId || eventId.length > 100) {
       return NextResponse.json(
-        { error: 'Please enter a valid 10-digit phone number.' },
+        { success: false, error: 'Invalid tracking event. Please refresh and try again.' },
         { status: 400 }
       );
     }
 
-    const fullName = [firstName, lastName]
-      .filter(Boolean)
-      .join(' ');
+    const apiKey = process.env.RESEND_API_KEY;
+    const fromEmail = process.env.RESEND_FROM_EMAIL;
+    const toEmail = process.env.RESEND_TO_EMAIL;
 
-    const to =
-      process.env.RESEND_TO_EMAIL || 'hello@allchat.in';
+    if (!apiKey || !fromEmail || !toEmail) {
+      console.error('Missing Resend environment variables.');
+      return NextResponse.json(
+        { success: false, error: 'Email service is not configured. Please try again later.' },
+        { status: 500 }
+      );
+    }
 
-    // Escape user-provided values before putting them into HTML
-    const safeName = escapeHtml(fullName);
-    const safeService = escapeHtml(service);
-    const safePhone = escapeHtml(`+91 ${phone}`);
-    const safeEmail = escapeHtml(email);
-
-    // Send email through Resend
+    // 1) Send the demo request email first. Only accepted submissions become Leads.
     const { data, error } = await resend.emails.send({
-      from,
-      to: [to],
+      from: fromEmail,
+      to: [toEmail],
       replyTo: email,
-      subject: `New AllChat Demo Request - ${fullName}`,
-
-      text: `
-New demo request received from the AllChat website.
-
-Name: ${fullName}
-Service: ${service}
-Phone: +91 ${phone}
-Email: ${email}
-      `,
-
-      html: `
-        <div style="
-          font-family: Arial, sans-serif;
-          max-width: 600px;
-          margin: 0 auto;
-          color: #16352a;
-        ">
-          <h2 style="color: #075e54;">
-            New AllChat Demo Request
-          </h2>
-
-          <p>
-            A visitor submitted the Book Your Free Demo form.
-          </p>
-
-          <table
-            cellpadding="8"
-            cellspacing="0"
-            style="border-collapse: collapse; width: 100%;"
-          >
-            <tr>
-              <td style="border: 1px solid #dce9e1;">
-                <strong>Name</strong>
-              </td>
-              <td style="border: 1px solid #dce9e1;">
-                ${safeName}
-              </td>
-            </tr>
-
-            <tr>
-              <td style="border: 1px solid #dce9e1;">
-                <strong>Service</strong>
-              </td>
-              <td style="border: 1px solid #dce9e1;">
-                ${safeService}
-              </td>
-            </tr>
-
-            <tr>
-              <td style="border: 1px solid #dce9e1;">
-                <strong>Phone</strong>
-              </td>
-              <td style="border: 1px solid #dce9e1;">
-                ${safePhone}
-              </td>
-            </tr>
-
-            <tr>
-              <td style="border: 1px solid #dce9e1;">
-                <strong>Email</strong>
-              </td>
-              <td style="border: 1px solid #dce9e1;">
-                ${safeEmail}
-              </td>
-            </tr>
-          </table>
-        </div>
-      `,
+      subject: `New AllChat Demo Request - ${firstName} ${lastName}`.trim(),
+      text: [
+        'New demo request received from the AllChat website.',
+        '',
+        `First Name: ${firstName}`,
+        `Last Name: ${lastName || 'Not provided'}`,
+        `Service: ${service}`,
+        `Phone: +91 ${phone}`,
+        `Email: ${email}`,
+        `Event ID: ${eventId}`,
+      ].join('\n'),
     });
 
     if (error) {
       console.error('Resend email error:', error);
-
       return NextResponse.json(
-        {
-          error:
-            'The email could not be sent. Please try again shortly.',
-        },
+        { success: false, error: 'Your request could not be sent. Please try again.' },
         { status: 502 }
       );
     }
 
+    // 2) Send the same Lead event to Meta CAPI using the browser-generated event_id.
+    // CAPI failure must not undo a successfully submitted demo request.
+    const forwardedFor = request.headers.get('x-forwarded-for');
+    const clientIp = forwardedFor?.split(',')[0]?.trim()
+      || request.headers.get('x-real-ip')
+      || undefined;
+    const cookieHeader = request.headers.get('cookie') ?? '';
+    const referer = request.headers.get('referer');
+    const bodyUrl = typeof body.event_source_url === 'string' ? body.event_source_url : '';
+
+    let eventSourceUrl = `${new URL(request.url).origin}/automotive`;
+    try {
+      const candidate = referer || bodyUrl;
+      if (candidate) {
+        const parsed = new URL(candidate);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          eventSourceUrl = parsed.toString();
+        }
+      }
+    } catch {
+      // Keep the safe default URL if the supplied URL is malformed.
+    }
+
+    const metaCapiSent = await sendMetaLead({
+      eventId,
+      eventSourceUrl,
+      firstName,
+      lastName,
+      email,
+      phone,
+      clientIp,
+      userAgent: request.headers.get('user-agent') ?? undefined,
+      fbp: getCookie(cookieHeader, '_fbp'),
+      fbc: getCookie(cookieHeader, '_fbc'),
+    }).catch((error) => {
+      console.error('Meta CAPI unexpected error:', error);
+      return false;
+    });
+
     return NextResponse.json({
       success: true,
       id: data?.id,
+      metaCapiSent,
     });
-
   } catch (error) {
-    console.error('Demo email API error:', error);
-
+    console.error('AllChat demo form API error:', error);
     return NextResponse.json(
-      {
-        error:
-          'Something went wrong while sending your request.',
-      },
+      { success: false, error: 'Something went wrong. Please try again.' },
       { status: 500 }
     );
   }
