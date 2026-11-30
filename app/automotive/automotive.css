@@ -1,0 +1,224 @@
+/* Styles scoped to the /automotive page. Palette = the original AllChat WhatsApp-green theme. */
+
+.auto-page {
+  --a-bg: #f0fdf6;
+  --a-bg-soft: #e7fbee;
+  --a-fg: #06231a;
+  --a-muted: #4b6358;
+  --a-accent: #25d366;
+  --a-accent-2: #128c7e;
+  --a-deep: #075e54;
+  --a-deeper: #044f46;
+  --a-card: #ffffff;
+  --a-border: #d6f3df;
+  --a-bubble: #dcf8c6;
+
+  font-family: var(--font-auto-inter), 'Inter', system-ui, sans-serif;
+  background: var(--a-bg);
+  color: var(--a-fg);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.auto-display {
+  font-family: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.auto-gradient-text {
+  background: linear-gradient(120deg, #075e54 0%, #128c7e 45%, #25d366 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.auto-gradient-text-light {
+  background: linear-gradient(120deg, #b9f6ca 0%, #25d366 50%, #a7f3d0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.auto-mesh {
+  background:
+    radial-gradient(at 8% 0%, rgba(37, 211, 102, 0.22) 0%, transparent 45%),
+    radial-gradient(at 92% 5%, rgba(18, 140, 126, 0.18) 0%, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(37, 211, 102, 0.1) 0%, transparent 55%),
+    var(--a-bg);
+}
+.auto-deep {
+  background: linear-gradient(150deg, #033d36 0%, #075e54 55%, #0e7a6c 100%);
+  color: #fff;
+}
+.auto-grid-lines {
+  background-image:
+    linear-gradient(rgba(18, 140, 126, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 140, 126, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.auto-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgba(7, 94, 84, 0.12) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.auto-chat-bg {
+  background-color: #ece5dd;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(37, 211, 102, 0.12) 2px, transparent 3px),
+    radial-gradient(circle at 75% 60%, rgba(18, 140, 126, 0.1) 2px, transparent 3px);
+  background-size: 60px 60px, 44px 44px;
+}
+
+.auto-card {
+  background: #fff;
+  border: 1px solid var(--a-border);
+  border-radius: 28px;
+  box-shadow: 0 1px 3px rgba(7, 94, 84, 0.05), 0 20px 50px -28px rgba(7, 94, 84, 0.3);
+}
+
+.auto-btn-primary {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #fff;
+  padding: 0.9rem 1.75rem;
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  box-shadow: 0 12px 30px -8px rgba(18, 140, 126, 0.55);
+  cursor: pointer;
+}
+.auto-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -120%;
+  width: 60%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+}
+.auto-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -10px rgba(18, 140, 126, 0.7);
+}
+.auto-btn-primary:hover::after { left: 120%; }
+
+.auto-btn-ghost {
+  border-radius: 9999px;
+  background: #fff;
+  color: var(--a-deep);
+  border: 1.5px solid var(--a-border);
+  padding: 0.85rem 1.6rem;
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.auto-btn-ghost:hover {
+  transform: translateY(-2px);
+  border-color: var(--a-accent);
+  box-shadow: 0 12px 28px -10px rgba(37, 211, 102, 0.4);
+}
+
+.auto-round-btn {
+  display: flex;
+  height: 44px;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #fff;
+  color: var(--a-accent-2);
+  border: 1px solid var(--a-border);
+  box-shadow: 0 8px 20px -10px rgba(7, 94, 84, 0.35);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.auto-round-btn:hover { background: #ecfdf3; transform: scale(1.05); }
+
+.auto-marquee { animation: auto-marquee 26s linear infinite; }
+@keyframes auto-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.auto-float { animation: auto-float 6s ease-in-out infinite; }
+.auto-float-slow { animation: auto-float 8s ease-in-out infinite; }
+@keyframes auto-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+.auto-typing span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 1.5px;
+  border-radius: 50%;
+  background: #128c7e;
+  animation: auto-blink 1.4s infinite both;
+}
+.auto-typing span:nth-child(2) { animation-delay: 0.2s; }
+.auto-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes auto-blink {
+  0%, 80%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
+
+.auto-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--a-deep);
+}
+.auto-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid var(--a-border);
+  background: #f8fefb;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: var(--a-fg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.auto-input:focus {
+  outline: none;
+  border-color: var(--a-accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.15);
+}
+.auto-input::placeholder { color: #9cb3a8; }
+
+.auto-wa-tooltip {
+  position: absolute;
+  right: 68px;
+  top: 50%;
+  transform: translateY(-50%) translateX(8px);
+  white-space: nowrap;
+  border-radius: 10px;
+  background: var(--a-fg);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+.auto-wa:hover .auto-wa-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.auto-pulse { animation: auto-pulse 2.4s infinite; }
+@keyframes auto-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+  70% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-marquee,
+  .auto-float,
+  .auto-float-slow,
+  .auto-pulse { animation: none; }
+}
