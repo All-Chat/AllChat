@@ -13,7 +13,6 @@ import {
   HowItWorks,
   Included,
   Pricing,
-  Stats,
   Testimonials,
 } from './_components/Sections';
 import { CampaignScene, WhyHub, WorkflowScene } from './_components/Scenes';
@@ -188,7 +187,6 @@ export default function AutomotivePage() {
       <Highlights />
       <CampaignScene />
       <WorkflowScene />
-      <Stats />
       <DealerBento onBookDemo={openModal} />
       <HowItWorks />
       <Testimonials />

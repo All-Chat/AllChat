@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import {
   ArrowRight,
   Bell,
@@ -15,7 +15,7 @@ import {
   FileText,
   Headset,
   MessageSquarePlus,
-  PhoneCall,
+  Send,
   Plus,
   Rocket,
   ShieldCheck,
@@ -266,41 +266,6 @@ function HighlightVisual({ tag }: { tag: string }) {
         </div>
       );
   }
-}
-
-/* ═══════════════ Stats band ═══════════════ */
-export function Stats() {
-  const stats = [
-    { to: 5000, suffix: '+', label: 'messages handled on launch day', who: 'Tata Motors' },
-    { to: 60, suffix: '%', label: 'fewer service no-shows', who: 'Jawa Ambala' },
-    { to: 25, suffix: '%', label: 'bump in conversions in one quarter', who: 'Automobile dealer' },
-    { to: 24, suffix: '×7', label: 'AI replies, even at 2 AM', who: 'Berkeley Motors' },
-  ];
-  return (
-    <section className="auto-mesh px-5 py-28 md:py-36">
-      <div className="mx-auto max-w-7xl lg:px-3">
-        <Reveal className="text-center">
-          <Eyebrow>Results</Eyebrow>
-          <h2 className={`${H2} mx-auto max-w-3xl`}>
-            Numbers that <span className="auto-gradient-text">move metal.</span>
-          </h2>
-        </Reveal>
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 0.08}>
-              <div className="auto-card h-full p-7">
-                <div className="auto-display auto-gradient-text text-6xl">
-                  <Counter to={s.to} suffix={s.suffix} />
-                </div>
-                <div className="mt-3 text-[16px] font-semibold">{s.label}</div>
-                <div className="mt-1 text-[13px] text-[#4b6358]">{s.who}</div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
 }
 
 /* ═══════════════ Dealer bento ═══════════════ */
@@ -829,59 +794,218 @@ export function FAQ() {
   );
 }
 
-/* ═══════════════ Final CTA ═══════════════ */
+/* ═══════════════ Final CTA — the chat plays out as you scroll in ═══════════════ */
 export function FinalCTA({ onBookDemo }: { onBookDemo: () => void }) {
   const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
-  const radius = useTransform(scrollYProgress, [0, 1], [80, 40]);
+  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
+  const scale = useTransform(p, [0, 0.6], [0.9, 1]);
+  const radius = useTransform(p, [0, 0.6], [72, 40]);
+  const glowX = useTransform(p, [0, 1], ['20%', '75%']);
+
   return (
-    <section ref={ref} id="demo" className="bg-white px-3 pb-6 sm:px-6">
-      <motion.div style={{ scale, borderRadius: radius }} className="auto-deep relative mx-auto max-w-7xl overflow-hidden px-6 py-24 text-center md:py-36">
+    <section ref={ref} id="demo" className="bg-white px-3 pb-6 pt-10 sm:px-6">
+      <motion.div
+        style={reduce ? { borderRadius: 40 } : { scale, borderRadius: radius }}
+        className="auto-deep relative mx-auto max-w-7xl overflow-hidden"
+      >
+        {/* backdrop */}
         <div className="auto-grid-lines pointer-events-none absolute inset-0 opacity-20" />
-        <div className="auto-float pointer-events-none absolute left-10 top-10 h-40 w-40 rounded-full bg-[#25d366]/30 blur-2xl" />
-        <div className="auto-float-slow pointer-events-none absolute bottom-10 right-10 h-56 w-56 rounded-full bg-emerald-300/20 blur-3xl" />
-        <div className="relative mx-auto max-w-4xl">
-          <div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/15 shadow-[0_0_60px_rgba(37,211,102,0.5)]">
-            <WhatsAppIcon className="h-8 w-8 text-white" />
+        <motion.div
+          style={{ left: glowX }}
+          className="pointer-events-none absolute top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(37,211,102,0.35),transparent_62%)]"
+        />
+        <div className="auto-float-slow pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-300/20 blur-3xl" />
+
+        <div className="relative grid items-center gap-14 px-6 py-20 sm:px-12 md:py-24 xl:grid-cols-[1.1fr_1fr] xl:gap-12 lg:px-16">
+          {/* copy */}
+          <div className="text-center xl:text-left">
+            <Eyebrow dark>Get started today</Eyebrow>
+            <h2 className="auto-display text-[40px] leading-[1.02] text-white sm:text-6xl xl:text-[68px]">
+              Your next buyer
+              <br />
+              <span className="auto-gradient-text-light">is already typing.</span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-emerald-50/80 sm:text-lg xl:mx-0">
+              Reply in seconds, not hours. Start on the official WhatsApp Business API with AI automation and turn
+              every chat into a sales-ready lead.
+            </p>
+
+            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center xl:justify-start">
+              <button
+                onClick={onBookDemo}
+                className="auto-pulse group inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-[15px] font-bold text-[#075e54] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5"
+              >
+                <CalendarCheck className="h-4 w-4" /> Book Free Demo
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </button>
+              <a
+                href={WHATSAPP_NUMBER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-8 py-4 text-[15px] font-bold text-white backdrop-blur transition hover:bg-white/10"
+              >
+                <WhatsAppIcon className="h-4 w-4" /> Chat with Sales
+              </a>
+            </div>
+
+            <ul className="mt-10 grid gap-3 text-left mx-auto max-w-2xl text-[14px] text-emerald-50/85 sm:grid-cols-3 sm:gap-4 xl:mx-0">
+              {[
+                { icon: ShieldCheck, t: 'Official Meta Tech Provider' },
+                { icon: Headset, t: '24/7 support' },
+                { icon: Sparkles, t: 'Instant setup' },
+              ].map(({ icon: I, t }) => (
+                <li
+                  key={t}
+                  className="flex items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 px-3 py-3 xl:justify-start"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#25d366]/20">
+                    <I className="h-4 w-4 text-[#b9f6ca]" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
-          <h2 className="auto-display text-[40px] leading-[1.02] sm:text-6xl lg:text-[80px]">
-            Your next buyer
-            <br />
-            <span className="auto-gradient-text-light">is already typing.</span>
-          </h2>
-          <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-emerald-50/80 sm:text-xl">
-            Start using the official WhatsApp Business API with AI-powered automation and grow your dealership faster.
-          </p>
-          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-            <button
-              onClick={onBookDemo}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-[15px] font-bold text-[#075e54] shadow-2xl transition hover:-translate-y-0.5"
-            >
-              <CalendarCheck className="h-4 w-4" /> Book Free Demo <ArrowRight className="h-4 w-4" />
-            </button>
-            <a
-              href={WHATSAPP_NUMBER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-8 py-4 text-[15px] font-bold text-white transition hover:bg-white/10"
-            >
-              <PhoneCall className="h-4 w-4" /> Talk to Sales
-            </a>
-          </div>
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-t border-white/10 pt-8 text-[13px] text-emerald-100/70">
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-300" /> Meta Tech Provider
-            </span>
-            <span className="flex items-center gap-2">
-              <Headset className="h-4 w-4 text-emerald-300" /> 24/7 Support
-            </span>
-            <span className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-emerald-300" /> Instant Setup
-            </span>
-          </div>
+
+          {/* live chat */}
+          <CtaChat p={p} reduce={!!reduce} />
         </div>
       </motion.div>
     </section>
+  );
+}
+
+function CtaChat({ p, reduce }: { p: MotionValue<number>; reduce: boolean }) {
+  const tilt = useTransform(p, [0, 0.7], [10, 0]);
+  return (
+    <motion.div
+      style={reduce ? undefined : { rotateY: tilt, transformPerspective: 1200 }}
+      className="relative mx-auto w-full max-w-[400px] text-[#111b21]"
+    >
+      <div className="overflow-hidden rounded-[32px] border border-white/15 bg-white shadow-[0_50px_100px_-30px_rgba(0,0,0,0.6)]">
+        <div className="flex items-center gap-3 bg-gradient-to-r from-[#075e54] to-[#128c7e] px-5 py-3.5 text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
+            <WhatsAppIcon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold">Your Dealership</span>
+            <span className="block text-[11px] text-emerald-100">Powered by AllChat</span>
+          </span>
+          <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">Online</span>
+        </div>
+
+        <div className="auto-chat-bg relative flex h-[390px] flex-col gap-2.5 overflow-hidden p-4">
+          <Beat p={p} at={0.12} until={0.24} reduce={reduce} className="self-start">
+            <span className="auto-typing inline-flex rounded-2xl rounded-tl-sm bg-white px-3 py-3 shadow-sm">
+              <span />
+              <span />
+              <span />
+            </span>
+          </Beat>
+          <Beat
+            p={p}
+            at={0.24}
+            reduce={reduce}
+            className="max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-[13px] shadow-sm"
+          >
+            Hi! Is the new SUV available in my city? 🚙
+            <span className="mt-0.5 block text-right text-[9.5px] text-[#667781]">9:41 PM</span>
+          </Beat>
+          <Beat p={p} at={0.34} reduce={reduce} className="self-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#075e54] px-3 py-1 text-[10.5px] font-semibold text-white shadow">
+              <Bot className="h-3.5 w-3.5 text-[#25d366]" /> AI replied in 0.8s
+            </span>
+          </Beat>
+          <Beat
+            p={p}
+            at={0.42}
+            reduce={reduce}
+            className="max-w-[85%] self-end rounded-2xl rounded-tr-sm bg-[#dcf8c6] p-1.5 text-[13px] shadow-sm"
+          >
+            <span className="flex items-center gap-2.5 rounded-xl bg-white p-2">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#ff3b30]/10">
+                <FileText className="h-5 w-5 text-[#ff3b30]" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">SUV_Brochure.pdf</span>
+                <span className="block text-[10.5px] text-[#667781]">Prices, variants &amp; offers</span>
+              </span>
+            </span>
+            <span className="block px-1.5 pt-1.5">Yes, it is! Here&apos;s the brochure with all variants. 👋</span>
+            <span className="block px-1.5 text-right text-[9.5px] text-[#667781]">
+              9:41 PM <span className="text-[#34b7f1]">✓✓</span>
+            </span>
+          </Beat>
+          <Beat
+            p={p}
+            at={0.54}
+            reduce={reduce}
+            className="max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-[13px] shadow-sm"
+          >
+            Perfect. Can someone call me tomorrow? 📞
+            <span className="mt-0.5 block text-right text-[9.5px] text-[#667781]">9:42 PM</span>
+          </Beat>
+          <Beat p={p} at={0.64} reduce={reduce} className="self-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10.5px] font-semibold text-[#075e54] shadow">
+              <Tag className="h-3.5 w-3.5 text-[#25d366]" /> Hot lead · Assigned to Rahul (Sales)
+            </span>
+          </Beat>
+        </div>
+
+        <div className="flex items-center gap-2 border-t border-emerald-50 bg-white p-3">
+          <span className="flex-1 rounded-full bg-gray-50 px-4 py-2 text-xs text-gray-400">Type a message…</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#25d366]">
+            <Send className="h-3.5 w-3.5 text-white" />
+          </span>
+        </div>
+      </div>
+
+      {/* floating result chip */}
+      <Beat
+        p={p}
+        at={0.72}
+        reduce={reduce}
+        className="absolute -bottom-6 -left-3 flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-[#06231a] shadow-2xl sm:-left-8"
+      >
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#25d366] to-[#075e54]">
+          <Check className="h-4 w-4 text-white" />
+        </span>
+        <span>
+          <span className="block text-[11px] text-[#4b6358]">Lead captured</span>
+          <span className="block text-[14px] font-bold">while you were offline</span>
+        </span>
+      </Beat>
+    </motion.div>
+  );
+}
+
+/** Appears at `at` (and optionally collapses at `until`) of the CTA's scroll progress. */
+function Beat({
+  p,
+  at,
+  until,
+  reduce,
+  className,
+  children,
+}: {
+  p: MotionValue<number>;
+  at: number;
+  until?: number;
+  reduce: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const end = until ?? 2;
+  const opacity = useTransform(p, [at, at + 0.05, end - 0.03, end], [0, 1, 1, 0]);
+  const y = useTransform(p, [at, at + 0.06], [16, 0]);
+  const scale = useTransform(p, [at, at + 0.06], [0.94, 1]);
+  const display = useTransform(p, (v) => (v >= end ? 'none' : 'block'));
+  if (reduce) return until ? null : <div className={className}>{children}</div>;
+  return (
+    <motion.div style={{ opacity, y, scale, display }} className={className}>
+      {children}
+    </motion.div>
   );
 }
