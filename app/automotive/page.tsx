@@ -225,6 +225,7 @@ function WhatsAppIcon({ className }: WhatsAppIconProps) {
 export default function AllChatPage() {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [formSubmitted, setFormSubmitted] = useState<boolean>(false);
+  const [demoEventId, setDemoEventId] = useState<string>('');
   const demoEventFiredRef = useRef<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitError, setSubmitError] = useState<string>('');
@@ -248,8 +249,9 @@ export default function AllChatPage() {
       event: 'demo_form_success',
       form_name: 'Book Free Demo',
       page_path: window.location.pathname,
+      event_id: demoEventId,
     });
-  }, [formSubmitted]);
+  }, [formSubmitted, demoEventId]);
 
   const testimonials = [
     { 
@@ -362,6 +364,7 @@ export default function AllChatPage() {
   const openModal = (): void => {
     demoEventFiredRef.current = false;
     setFormSubmitted(false);
+    setDemoEventId('');
     setSubmitError('');
     setModalOpen(true);
   };
@@ -377,7 +380,12 @@ export default function AllChatPage() {
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const payload = Object.fromEntries(formData.entries());
+    const eventId = crypto.randomUUID();
+    const payload = {
+      ...Object.fromEntries(formData.entries()),
+      event_id: eventId,
+      event_source_url: window.location.href,
+    };
 
     setIsSubmitting(true);
     setSubmitError('');
@@ -400,7 +408,10 @@ export default function AllChatPage() {
         );
       }
 
-      // Show success only after Resend accepts the request.
+      // Keep this same ID for browser Pixel (via GTM) and server-side CAPI.
+      setDemoEventId(eventId);
+
+      // Show success only after the API confirms the request.
       setFormSubmitted(true);
 
       window.setTimeout(() => {
@@ -408,6 +419,7 @@ export default function AllChatPage() {
 
         window.setTimeout(() => {
           setFormSubmitted(false);
+          setDemoEventId('');
           form.reset();
         }, 300);
       }, 4000);
