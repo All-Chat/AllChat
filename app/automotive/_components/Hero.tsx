@@ -86,18 +86,18 @@ export default function Hero({ onBookDemo }: { onBookDemo: () => void }) {
           Official Meta Tech Provider · For automobile dealers
         </motion.div>
 
-        <h1 className="auto-display text-[42px] leading-[1.02] sm:text-7xl lg:text-[92px]">
-          <motion.span {...fadeUp(0.1)} className="block">
-            Sell more cars.
+        <h1 className="auto-display mx-auto max-w-5xl text-[34px] leading-[1.06] sm:text-6xl lg:text-[72px]">
+          <motion.span {...fadeUp(0.1)} className="block text-balance">
+            Turn Your Dealership Data &amp; Meta Leads
           </motion.span>
           <motion.span {...fadeUp(0.22)} className="auto-gradient-text block pb-2">
-            Right on WhatsApp.
+            Into More Conversations.
           </motion.span>
         </h1>
 
         <motion.p {...fadeUp(0.36)} className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4b6358] sm:text-xl">
-          Reply to every buyer in seconds, run launch campaigns to thousands and hand hot leads to your sales team,
-          all on the official WhatsApp Business API.
+          One platform to engage existing customers, instantly connect with new buyers, and automate your
+          dealership&apos;s WhatsApp marketing.
         </motion.p>
 
         <motion.div {...fadeUp(0.46)} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
