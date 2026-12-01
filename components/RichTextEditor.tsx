@@ -3,6 +3,7 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
+import { BLOG_CANVAS_WIDTH, anchorFreeImages, blogProseCss, freeImagesBottom } from '@/lib/blogCanvas'
 
 interface RichTextEditorProps {
   isOpen: boolean
@@ -13,12 +14,12 @@ interface RichTextEditorProps {
 
 export default function RichTextEditor({ isOpen, onClose, content, setContent }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null)
-  
+
   const [openMenu, setOpenMenu] = useState<'block' | 'size' | 'color' | null>(null)
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null)
-  
-  const [imgState, setImgState] = useState<{ 
-    target: HTMLDivElement | null; 
+
+  const [imgState, setImgState] = useState<{
+    target: HTMLDivElement | null;
     rotation: number;
   }>({ target: null, rotation: 0 })
 
@@ -36,6 +37,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
         const rot = Math.atan2(matrix.b, matrix.a) * (180 / Math.PI)
         attachDragHandlers(wrapper, rot)
       })
+      growCanvas()
     }
   }, [isOpen, content])
 
@@ -106,13 +108,16 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     const wrapper = document.createElement('div')
     wrapper.className = 'free-img-wrapper'
     wrapper.style.position = 'absolute'
-    wrapper.style.top = '150px'
-    wrapper.style.left = '150px'
-    wrapper.style.width = '300px'
+    // place it centred, in the part of the canvas currently on screen
+    const width = Math.min(360, BLOG_CANVAS_WIDTH)
+    const visibleTop = Math.max(0, -editorRef.current.getBoundingClientRect().top + 160)
+    wrapper.style.top = `${Math.round(visibleTop)}px`
+    wrapper.style.left = `${Math.round((BLOG_CANVAS_WIDTH - width) / 2)}px`
+    wrapper.style.width = `${width}px`
     wrapper.style.height = 'auto'
     wrapper.style.zIndex = '10'
     wrapper.style.cursor = 'move'
-    
+
     const img = document.createElement('img')
     img.src = src
     img.style.width = '100%'
@@ -120,9 +125,10 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     img.style.display = 'block'
     img.style.borderRadius = '12px'
     img.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.1)'
-    
+
     wrapper.appendChild(img)
     editorRef.current.appendChild(wrapper)
+    img.onload = growCanvas
     attachDragHandlers(wrapper, 0)
     setImgState({ target: wrapper, rotation: 0 })
   }
@@ -150,7 +156,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     wrapper.onmousedown = (e) => {
       e.preventDefault()
       e.stopPropagation()
-      
+
       setImgState({ target: wrapper, rotation: initialRotation })
 
       const startX = e.clientX
@@ -160,16 +166,22 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
 
       const doDrag = (ev: MouseEvent) => {
         ev.preventDefault()
-        wrapper.style.left = `${startLeft + ev.clientX - startX}px`
-        wrapper.style.top = `${startTop + ev.clientY - startY}px`
+        // keep the image inside the canvas width, so it lands in the same
+        // spot on the published blog
+        const maxLeft = Math.max(0, BLOG_CANVAS_WIDTH - wrapper.offsetWidth)
+        const left = Math.min(maxLeft, Math.max(0, startLeft + ev.clientX - startX))
+        const top = Math.max(0, startTop + ev.clientY - startY)
+        wrapper.style.left = `${left}px`
+        wrapper.style.top = `${top}px`
         setImgState(prev => prev.target ? { ...prev } : prev)
       }
-      
+
       const stopDrag = () => {
         document.removeEventListener('mousemove', doDrag)
         document.removeEventListener('mouseup', stopDrag)
+        growCanvas()
       }
-      
+
       document.addEventListener('mousemove', doDrag)
       document.addEventListener('mouseup', stopDrag)
     }
@@ -195,7 +207,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     const startWidth = wrapper.offsetWidth
     const startHeight = img.offsetHeight
     const ratio = startWidth / startHeight
-    
+
     const rad = imgState.rotation * Math.PI / 180
     const cos = Math.cos(rad)
     const sin = Math.sin(rad)
@@ -204,12 +216,13 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
       const dx = ev.clientX - startX
       const dy = ev.clientY - startY
       const localDx = dx * cos + dy * sin
-      
+
       let newWidth = startWidth
       if (corner.includes('e')) newWidth = startWidth + localDx
       if (corner.includes('w')) newWidth = startWidth - localDx
-      
-      newWidth = Math.max(50, newWidth)
+
+      const left = parseInt(wrapper.style.left || '0')
+      newWidth = Math.max(50, Math.min(newWidth, BLOG_CANVAS_WIDTH - left))
       wrapper.style.width = `${newWidth}px`
       wrapper.style.height = `${newWidth / ratio}px`
       setImgState(prev => prev.target ? { ...prev } : prev)
@@ -218,6 +231,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     const stopDrag = () => {
       document.removeEventListener('mousemove', doDrag)
       document.removeEventListener('mouseup', stopDrag)
+      growCanvas()
     }
     document.addEventListener('mousemove', doDrag)
     document.addEventListener('mouseup', stopDrag)
@@ -237,12 +251,12 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
       ev.preventDefault()
       let angle = Math.atan2(ev.clientY - cy, ev.clientX - cx) * (180 / Math.PI) + 90
       if (angle < 0) angle += 360
-      
+
       if (Math.abs(angle - 0) < 5 || Math.abs(angle - 360) < 5) angle = 0
       else if (Math.abs(angle - 90) < 5) angle = 90
       else if (Math.abs(angle - 180) < 5) angle = 180
       else if (Math.abs(angle - 270) < 5) angle = 270
-      
+
       wrapper.style.transform = `rotate(${angle}deg)`
       setImgState({ target: wrapper, rotation: angle })
     }
@@ -259,27 +273,34 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     if (!imgState.target) return { x: 0, y: 0 }
     const wrapper = imgState.target
     const rect = wrapper.getBoundingClientRect()
-    
+
     const cx = rect.left + rect.width / 2
     const cy = rect.top + rect.height / 2
     const w = wrapper.offsetWidth
     const h = wrapper.offsetHeight
-    
+
     const rad = imgState.rotation * Math.PI / 180
     const cos = Math.cos(rad)
     const sin = Math.sin(rad)
-    
+
     let dx = 0, dy = 0
     if (corner === 'nw') { dx = -w/2; dy = -h/2; }
     if (corner === 'ne') { dx = w/2; dy = -h/2; }
     if (corner === 'sw') { dx = -w/2; dy = h/2; }
     if (corner === 'se') { dx = w/2; dy = h/2; }
     if (corner === 'rotate') { dx = 0; dy = -h/2 - 30; }
-    
+
     return {
       x: cx + dx * cos - dy * sin,
       y: cy + dx * sin + dy * cos
     }
+  }
+
+  // Let the canvas grow so images dragged below the text stay visible
+  function growCanvas() {
+    const editor = editorRef.current
+    if (!editor) return
+    editor.style.minHeight = `max(70vh, ${freeImagesBottom(editor) + 40}px)`
   }
 
   // ✅ UPDATED: Save logic checks if we are in HTML mode
@@ -287,6 +308,9 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     if (isHtmlMode) {
       setContent(rawHtml)
     } else if (editorRef.current) {
+      // remember which paragraph each image sits next to (used on phones)
+      anchorFreeImages(editorRef.current)
+      editorRef.current.style.minHeight = ''
       setContent(editorRef.current.innerHTML)
     }
     onClose()
@@ -304,27 +328,14 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#eef2f5] flex flex-col font-sans">
-      
+
       <style jsx global>{`
-        .editor-canvas { position: relative; overflow: hidden; }
-        .editor-canvas a { color: #2563eb; text-decoration: underline; cursor: pointer; }
-        
-        /* RED DOTTED MARGIN LINE (Responsive) */
-        .editor-canvas::before {
-          content: '';
-          position: absolute;
-          top: 16px; left: 16px; right: 16px; bottom: 16px;
-          border: 2px dashed #ef4444;
-          pointer-events: none;
-          z-index: 0;
-          border-radius: 16px;
-        }
-        @media (min-width: 640px) {
-          .editor-canvas::before {
-            top: 40px; left: 40px; right: 40px; bottom: 40px;
-          }
-        }
-        
+        ${blogProseCss}
+        .editor-canvas { position: relative; overflow: visible; caret-color: #075E54; }
+        .editor-canvas a { cursor: pointer; }
+        .editor-canvas .free-img-wrapper { cursor: move; }
+        .editor-canvas .free-img-wrapper:hover { outline: 2px dashed rgba(37, 211, 102, 0.7); outline-offset: 3px; }
+
         .free-img-wrapper { position: absolute; }
         .resize-handle { position: fixed; width: 12px; height: 12px; background: #25D366; border: 2px solid white; border-radius: 50%; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
         .rotate-handle { position: fixed; width: 24px; height: 24px; background: #075E54; border: 2px solid white; border-radius: 50%; z-index: 1000; display: flex; align-items: center; justify-content: center; cursor: grab; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
@@ -345,8 +356,8 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
         </h2>
         <div className="flex gap-2">
           {/* ✅ NEW: HTML Code Mode Toggle Button */}
-          <button 
-            onClick={toggleHtmlMode} 
+          <button
+            onClick={toggleHtmlMode}
             className={`text-sm font-medium px-4 py-2 rounded-lg transition shadow-md flex items-center gap-2 ${isHtmlMode ? 'bg-yellow-400 text-black hover:bg-yellow-500' : 'bg-purple-500 text-white hover:bg-purple-600'}`}
           >
             {isHtmlMode ? (
@@ -362,20 +373,20 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
             )}
           </button>
 
-          <button 
-            onClick={clearCanvas} 
+          <button
+            onClick={clearCanvas}
             className="text-sm bg-red-500 hover:bg-red-600 text-white font-medium px-4 py-2 rounded-lg transition shadow-md"
           >
             Clear Canvas
           </button>
-          <button 
-            onClick={onClose} 
+          <button
+            onClick={onClose}
             className="text-sm bg-white/20 hover:bg-white/30 text-white font-medium px-4 py-2 rounded-lg transition"
           >
             Close Canvas
           </button>
-          <button 
-            onClick={handleSave} 
+          <button
+            onClick={handleSave}
             className="text-sm bg-[#25D366] hover:bg-[#1eb455] text-white font-bold px-6 py-2 rounded-lg transition shadow-md"
           >
             Save & Exit
@@ -384,12 +395,12 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
       </div>
 
       <div className="flex flex-1 overflow-hidden">
-        
+
         {/* Light Theme Sidebar */}
         {!isHtmlMode && (
           <div className="w-24 bg-white border-r border-gray-200 flex flex-col items-center py-4 gap-2 shrink-0 overflow-y-auto custom-scroll shadow-sm">
-            
-            <button 
+
+            <button
               onClick={(e) => toggleMenu(e, 'block')}
               className="w-20 h-12 flex flex-col items-center justify-center text-gray-500 hover:text-[#075E54] hover:bg-[#f0f2f5] rounded-lg transition"
             >
@@ -397,7 +408,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
               <span className="text-[10px] mt-1 font-medium">Style</span>
             </button>
 
-            <button 
+            <button
               onClick={(e) => toggleMenu(e, 'size')}
               className="w-20 h-12 flex flex-col items-center justify-center text-gray-500 hover:text-[#075E54] hover:bg-[#f0f2f5] rounded-lg transition"
             >
@@ -422,7 +433,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
 
             <div className="w-12 border-t border-gray-100 my-2"></div>
 
-            <button 
+            <button
               onClick={(e) => toggleMenu(e, 'color')}
               className="w-20 h-12 flex flex-col items-center justify-center text-gray-500 hover:text-[#075E54] hover:bg-[#f0f2f5] rounded-lg transition"
               title="Colors"
@@ -454,11 +465,11 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
 
             <div className="w-12 border-t border-gray-100 my-2"></div>
 
-            <button 
+            <button
               onClick={() => {
                 const url = prompt('Enter URL (https://...)')
                 if (url) exec('createLink', url)
-              }} 
+              }}
               className="w-20 h-12 flex flex-col items-center justify-center text-gray-500 hover:text-[#075E54] hover:bg-[#f0f2f5] rounded-lg transition" title="Insert Link"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
@@ -475,7 +486,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
         )}
 
         {/* The Infinite Expanding Canvas Area / HTML View */}
-        <div className="flex-1 overflow-y-auto custom-scroll bg-[#eef2f5] flex justify-center p-4 sm:p-10 items-start relative">
+        <div className="flex-1 overflow-auto custom-scroll bg-[#eef2f5] flex justify-center p-4 sm:p-10 items-start relative">
           {/* ✅ NEW: HTML Code Textarea */}
           {isHtmlMode && (
             <textarea
@@ -486,16 +497,26 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
             />
           )}
 
-          {/* Visual Canvas */}
-          <div
-            ref={editorRef}
-            contentEditable={!isHtmlMode}
-            onDrop={handleDrop}
-            onDragOver={(e) => e.preventDefault()}
-            onClick={handleEditorClick}
-            className="editor-canvas relative bg-white w-full max-w-4xl mx-auto min-h-[80vh] shadow-2xl p-4 sm:p-16 rounded-3xl border border-gray-100 overflow-hidden focus:outline-none"
-            style={{ lineHeight: '1.8', fontSize: '18px', display: isHtmlMode ? 'none' : 'block' }}
-          />
+          {/* Visual Canvas — exactly as wide as the article column on the blog
+              page, with the same typography, so text wraps and images sit
+              in the very same place once published */}
+          <div className="shrink-0" style={{ display: isHtmlMode ? 'none' : 'block' }}>
+            <p className="mb-3 text-center text-xs font-medium text-gray-400">
+              Canvas width {BLOG_CANVAS_WIDTH}px — same as the published blog
+            </p>
+            <div className="rounded-2xl border border-gray-200 bg-white px-6 py-10 shadow-xl sm:px-12 sm:py-14">
+              <div
+                ref={editorRef}
+                contentEditable={!isHtmlMode}
+                suppressContentEditableWarning
+                onDrop={handleDrop}
+                onDragOver={(e) => e.preventDefault()}
+                onClick={handleEditorClick}
+                className="editor-canvas blog-prose focus:outline-none"
+                style={{ width: BLOG_CANVAS_WIDTH, minHeight: '70vh' }}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Floating Dropdown Menus (Light Theme) */}
@@ -505,9 +526,9 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
             {openMenu === 'block' && (
               <div className="bg-white border border-gray-200 rounded-lg py-2 w-48">
                 {[
-                  {v:'p', l:'Normal Text'}, 
-                  {v:'h1', l:'Heading 1'}, 
-                  {v:'h2', l:'Heading 2'}, 
+                  {v:'p', l:'Normal Text'},
+                  {v:'h1', l:'Heading 1'},
+                  {v:'h2', l:'Heading 2'},
                   {v:'h3', l:'Heading 3'},
                   {v:'h4', l:'Heading 4'},
                   {v:'h5', l:'Heading 5'}
@@ -549,7 +570,7 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
             <div className="resize-handle" style={{ left: getHandlePos('ne').x - 6, top: getHandlePos('ne').y - 6, cursor: 'nesw-resize' }} onMouseDown={(e) => startResize(e, 'ne')} />
             <div className="resize-handle" style={{ left: getHandlePos('sw').x - 6, top: getHandlePos('sw').y - 6, cursor: 'nesw-resize' }} onMouseDown={(e) => startResize(e, 'sw')} />
             <div className="resize-handle" style={{ left: getHandlePos('se').x - 6, top: getHandlePos('se').y - 6, cursor: 'nwse-resize' }} onMouseDown={(e) => startResize(e, 'se')} />
-            
+
             <div className="rotate-handle" style={{ left: getHandlePos('rotate').x - 12, top: getHandlePos('rotate').y - 12 }} onMouseDown={startRotate}>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />

@@ -158,8 +158,9 @@ export default async function BlogDetailPage({ params }: PageProps) {
         </figure>
 
         {/* ------------------- reading column + "more articles" rail ------------------- */}
-        <div className="mt-12 flex flex-col gap-16 sm:mt-16 lg:flex-row lg:items-start lg:gap-16">
-          <div className="min-w-0 flex-1 lg:max-w-[44rem]">
+        <div className="mt-12 flex flex-col gap-16 sm:mt-16 xl:flex-row xl:items-start xl:justify-between xl:gap-12">
+          {/* 44rem = 704px — the same width as the Content Studio canvas */}
+          <div className="mx-auto w-full min-w-0 max-w-[44rem] xl:mx-0 xl:w-[44rem] xl:flex-none">
             <BlogContent content={serializedBlog.content} />
 
             <div className="mt-16 border-t border-[#0B1F1A]/10 pt-8">
@@ -176,7 +177,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
           {moreBlogs.length > 0 && (
             <aside
               aria-label="More articles"
-              className="w-full shrink-0 lg:sticky lg:top-28 lg:w-[300px] lg:border-l lg:border-[#0B1F1A]/10 lg:pl-10"
+              className="mx-auto w-full max-w-[44rem] shrink-0 xl:sticky xl:top-28 xl:mx-0 xl:w-[300px] xl:border-l xl:border-[#0B1F1A]/10 xl:pl-10"
             >
               <h2 className="text-xl font-medium text-[#0B1F1A]">
                 More articles
