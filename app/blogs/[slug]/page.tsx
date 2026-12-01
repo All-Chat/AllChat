@@ -8,6 +8,7 @@ import BlogContent from '@/components/BlogContent'
 
 export const dynamic = 'force-dynamic'
 
+
 interface PageProps {
   params: Promise<{ slug: string }>
 }
@@ -43,73 +44,14 @@ export async function generateMetadata({
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Small helpers (zero extra dependencies)                                   */
+/*  Blog Detail Page — classic editorial layout                               */
+/*  • Meta, title and author first, then the banner at its natural ratio      */
+/*  • Reading column on the left, "More articles" rail on the right           */
 /* -------------------------------------------------------------------------- */
 
-function ArrowLeftIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M19 12H5" />
-      <path d="M12 19l-7-7 7-7" />
-    </svg>
-  )
+function MetaDot() {
+  return <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full bg-[#b5c0bc]" />
 }
-
-function ArrowRightIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="M12 5l7 7-7 7" />
-    </svg>
-  )
-}
-
-function AuthorAvatar({
-  name,
-  className = 'h-11 w-11 text-sm',
-}: {
-  name?: string
-  className?: string
-}) {
-  const initial = (name || 'A').trim().charAt(0).toUpperCase()
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#075E54] to-[#25D366] font-bold text-white ${className}`}
-    >
-      {initial}
-    </span>
-  )
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Blog Detail Page                                                          */
-/*  • Banner: inset card — margin on all sides, rounded corners, and a top    */
-/*    gap (pt-28/pt-32) so it clears your fixed navbar. Natural ratio —       */
-/*    full image, never cropped.                                              */
-/*  • Article text: left-aligned reading column (max-w-3xl) on the left.      */
-/*  • Right rail: "More blogs" — a straight vertical line of compact cards    */
-/*    fetched from MongoDB (latest 5, excluding the current post); sticky on   */
-/*    desktop, stacks below the article on mobile.                             */
-/* -------------------------------------------------------------------------- */
 
 export default async function BlogDetailPage({ params }: PageProps) {
   const { slug } = await params
@@ -133,7 +75,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
       : '',
   }
 
-  /* "More blogs" rail — latest posts excluding the current one */
+  /* "More articles" rail — latest posts excluding the current one */
   const moreDocs = (await Blog.find({ slug: { $ne: slug } })
     .sort({ createdAt: -1 })
     .limit(5)
@@ -147,14 +89,14 @@ export default async function BlogDetailPage({ params }: PageProps) {
     href: `/blogs/${d.slug}`,
   }))
 
+  const initial = (serializedBlog.writer || 'A').trim().charAt(0).toUpperCase()
+
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#eef2f5] pb-20 font-sans sm:pb-24">
+    <div className="min-h-screen bg-[#FBFBF8] pb-24 text-[#0B1F1A]">
       <style>{`
-        @keyframes bl-fade-up {
-          from { opacity: 0; transform: translateY(28px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .bl-fade-up { opacity: 0; animation: bl-fade-up .8s cubic-bezier(.22,1,.36,1) forwards; }
+        @keyframes bl-fade { from { opacity: 0 } to { opacity: 1 } }
+        .bl-fade { animation: bl-fade .6s ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .bl-fade { animation: none; } }
       `}</style>
 
       {/* JSON-LD schema markup for Google (unchanged) */}
@@ -165,30 +107,49 @@ export default async function BlogDetailPage({ params }: PageProps) {
         />
       )}
 
-      {/* ambient background blobs */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[480px]">
-        <div className="absolute -left-40 top-32 h-[420px] w-[420px] rounded-full bg-[#25D366]/10 blur-3xl" />
-        <div className="absolute -top-10 right-[-140px] h-[360px] w-[360px] rounded-full bg-[#075E54]/10 blur-3xl" />
-      </div>
-
-      {/* pt-28 / pt-32 = comfortable margin below your fixed navbar */}
-      <main className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 sm:px-6 sm:pt-32 lg:px-8">
-        {/* ---------------- back pill — in the gap below the navbar ---------------- */}
-        <div className="bl-fade-up" style={{ animationDelay: '0ms' }}>
-          <Link
-            href="/blogs"
-            className="inline-flex items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#075E54] shadow-[0_12px_30px_-12px_rgba(7,94,84,0.45)] ring-1 ring-black/5 transition-all duration-300 hover:gap-3.5 hover:text-[#128C7E] hover:shadow-xl"
-          >
-            <ArrowLeftIcon className="h-4 w-4" />
-            Back to all blogs
-          </Link>
-        </div>
-
-        {/* ------- inset banner: margin on all sides + fully rounded corners ------- */}
-        <figure
-          className="bl-fade-up relative mt-4 overflow-hidden rounded-[1.75rem] bg-[#d8e6e3] shadow-[0_30px_80px_-30px_rgba(7,94,84,0.45)] ring-1 ring-black/5 sm:mt-5 sm:rounded-[2.25rem]"
-          style={{ animationDelay: '120ms' }}
+      {/* pt-28 / pt-32 = comfortable margin below the fixed navbar */}
+      <article className="bl-fade mx-auto w-full max-w-6xl px-4 pt-28 sm:px-8 sm:pt-32">
+        {/* ------------------------------ back link ------------------------------ */}
+        <Link
+          href="/blogs"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#5b6b66] transition-colors hover:text-[#075E54]"
         >
+          <span aria-hidden="true">←</span>
+          All articles
+        </Link>
+
+        {/* -------------------------------- header -------------------------------- */}
+        <header className="mx-auto mt-10 max-w-3xl text-center sm:mt-14">
+          <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12px] font-medium uppercase tracking-[0.16em] text-[#6b7a75]">
+            {serializedBlog.createdAt && <span>{serializedBlog.createdAt}</span>}
+            {serializedBlog.createdAt && serializedBlog.readingTime && <MetaDot />}
+            {serializedBlog.readingTime && <span>{serializedBlog.readingTime}</span>}
+          </p>
+
+          <h1
+            className="mt-5 text-4xl font-medium leading-[1.12] tracking-tight text-[#0B1F1A] sm:text-5xl md:text-[3.4rem]"
+          >
+            {serializedBlog.title}
+          </h1>
+
+          {serializedBlog.writer && (
+            <div className="mt-8 flex items-center justify-center gap-3">
+              <span
+                aria-hidden="true"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[#075E54]/20 bg-[#075E54]/[0.06] text-sm font-semibold text-[#075E54]"
+              >
+                {initial}
+              </span>
+              <p className="text-left text-sm leading-tight">
+                <span className="block font-semibold text-[#0B1F1A]">{serializedBlog.writer}</span>
+                <span className="text-[#8a9893]">Author</span>
+              </p>
+            </div>
+          )}
+        </header>
+
+        {/* -------------------------------- banner -------------------------------- */}
+        <figure className="mt-10 overflow-hidden rounded-xl border border-[#0B1F1A]/[0.08] bg-[#eef1ee] sm:mt-14">
           <img
             src={serializedBlog.bannerImage}
             alt={serializedBlog.title}
@@ -196,106 +157,69 @@ export default async function BlogDetailPage({ params }: PageProps) {
           />
         </figure>
 
-        {/* ------ article column + "more blogs" rail on the right ------ */}
-        <div className="mt-9 flex flex-col gap-10 sm:mt-11 lg:flex-row lg:items-start lg:gap-12 xl:gap-16">
-          {/* article — same reading width, left-aligned to the page */}
-          <div className="min-w-0 flex-1 lg:max-w-3xl">
-            <header className="bl-fade-up" style={{ animationDelay: '200ms' }}>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-                {serializedBlog.readingTime && (
-                  <span className="inline-flex items-center rounded-full bg-[#25D366]/15 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#075E54] ring-1 ring-[#25D366]/30">
-                    {serializedBlog.readingTime}
-                  </span>
-                )}
-                {serializedBlog.createdAt && (
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400">
-                    {serializedBlog.createdAt}
-                  </span>
-                )}
-              </div>
+        {/* ------------------- reading column + "more articles" rail ------------------- */}
+        <div className="mt-12 flex flex-col gap-16 sm:mt-16 lg:flex-row lg:items-start lg:gap-16">
+          <div className="min-w-0 flex-1 lg:max-w-[44rem]">
+            <BlogContent content={serializedBlog.content} />
 
-              <h1 className="mt-5 text-3xl font-black leading-[1.12] tracking-tight text-[#07271f] sm:text-4xl md:text-[2.9rem]">
-                {serializedBlog.title}
-              </h1>
-
-              <div className="mt-7 flex items-center gap-3.5 border-y border-[#075E54]/10 py-5">
-                <AuthorAvatar
-                  name={serializedBlog.writer}
-                  className="h-11 w-11 text-sm shadow-md ring-2 ring-white"
-                />
-                <p className="text-sm font-medium text-gray-500 sm:text-[15px]">
-                  Written by{' '}
-                  <span className="font-bold text-[#075E54]">{serializedBlog.writer}</span>
-                </p>
-              </div>
-            </header>
-
-            {/* article body */}
-            <div
-              className="bl-fade-up mt-9 text-[15px] leading-[1.9] text-gray-700 sm:mt-11 sm:text-base"
-              style={{ animationDelay: '280ms' }}
-            >
-              <BlogContent content={serializedBlog.content} />
+            <div className="mt-16 border-t border-[#0B1F1A]/10 pt-8">
+              <Link
+                href="/blogs"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#075E54] underline-offset-4 hover:underline"
+              >
+                <span aria-hidden="true">←</span>
+                Back to all articles
+              </Link>
             </div>
           </div>
 
-          {/* ---- more-blogs rail: a straight vertical line of compact cards ---- */}
           {moreBlogs.length > 0 && (
             <aside
-              aria-label="More blogs"
-              className="bl-fade-up w-full shrink-0 lg:sticky lg:top-28 lg:w-[300px] xl:w-[336px]"
-              style={{ animationDelay: '360ms' }}
+              aria-label="More articles"
+              className="w-full shrink-0 lg:sticky lg:top-28 lg:w-[300px] lg:border-l lg:border-[#0B1F1A]/10 lg:pl-10"
             >
-              <h2 className="flex items-center gap-2.5 text-[11px] font-black uppercase tracking-[0.22em] text-[#075E54]">
-                <span className="h-2 w-2 rounded-full bg-[#25D366] shadow-[0_0_10px_rgba(37,211,102,0.9)]" />
-                More blogs
+              <h2 className="text-xl font-medium text-[#0B1F1A]">
+                More articles
               </h2>
 
-              <div className="mt-5 space-y-3.5">
+              <ul className="mt-5 divide-y divide-[#0B1F1A]/10">
                 {moreBlogs.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="group flex items-center gap-3.5 rounded-2xl bg-white p-3 shadow-[0_12px_30px_-20px_rgba(7,94,84,0.4)] ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_-20px_rgba(7,94,84,0.5)] hover:ring-[#25D366]/50"
-                  >
-                    <span className="relative h-16 w-[4.25rem] shrink-0 overflow-hidden rounded-xl bg-[#d8e6e3] sm:h-[4.5rem] sm:w-20">
-                      <img
-                        src={item.bannerImage}
-                        alt={item.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 block text-[13px] font-bold leading-snug text-[#07271f] transition-colors duration-300 group-hover:text-[#075E54] sm:text-[13.5px]">
-                        {item.title}
+                  <li key={item.href}>
+                    <Link href={item.href} className="group flex gap-4 py-5">
+                      <span className="h-16 w-20 shrink-0 overflow-hidden rounded-md border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
+                        <img
+                          src={item.bannerImage}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-85"
+                        />
                       </span>
-                      <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400">
-                        {item.readingTime && (
-                          <span className="text-[#128C7E]">{item.readingTime}</span>
-                        )}
-                        {item.writer && <span>by {item.writer}</span>}
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className="line-clamp-3 block text-[1.02rem] font-medium leading-snug text-[#0B1F1A] decoration-[#075E54]/40 underline-offset-4 group-hover:underline"
+                        >
+                          {item.title}
+                        </span>
+                        <span className="mt-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-[#8a9893]">
+                          {[item.writer, item.readingTime].filter(Boolean).join(' · ')}
+                        </span>
                       </span>
-                    </span>
-
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#075E54]/5 text-[#075E54] transition-all duration-300 group-hover:bg-[#25D366] group-hover:text-white">
-                      <ArrowRightIcon className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
               <Link
                 href="/blogs"
-                className="group mt-6 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#075E54] transition-colors duration-300 hover:text-[#128C7E]"
+                className="mt-4 inline-flex items-center gap-2 border-b border-[#075E54]/30 pb-0.5 text-sm font-semibold text-[#075E54] transition-colors hover:border-[#075E54]"
               >
-                View all blogs
-                <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                View all articles
+                <span aria-hidden="true">→</span>
               </Link>
             </aside>
           )}
         </div>
-      </main>
+      </article>
     </div>
   )
 }
