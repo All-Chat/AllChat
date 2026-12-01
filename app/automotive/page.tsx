@@ -30,6 +30,79 @@ const NAV_LINKS = [
   { href: '#faq', label: 'FAQ' },
 ];
 
+const ATTRIBUTION_STORAGE_KEY = 'allchat_utm_attribution_v1';
+
+type Attribution = {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  utm_id?: string;
+  gclid?: string;
+  fbclid?: string;
+  msclkid?: string;
+  landing_page?: string;
+  referrer?: string;
+  captured_at?: string;
+};
+
+function captureAttribution(): Attribution {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const keys = [
+      'utm_source',
+      'utm_medium',
+      'utm_campaign',
+      'utm_term',
+      'utm_content',
+      'utm_id',
+      'gclid',
+      'fbclid',
+      'msclkid',
+    ] as const;
+
+    let saved: Attribution = {};
+
+    try {
+      const existing = localStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+      if (existing) saved = JSON.parse(existing);
+    } catch {
+      saved = {};
+    }
+
+    const hasNewTracking = keys.some((key) => params.has(key));
+
+    if (hasNewTracking) {
+      const updated: Attribution = { ...saved };
+
+      keys.forEach((key) => {
+        const value = params.get(key)?.trim();
+        if (value) updated[key] = value;
+      });
+
+      // Keep the original landing page for first-touch attribution.
+      if (!updated.landing_page) {
+        updated.landing_page = window.location.href;
+      }
+
+      if (!updated.referrer && document.referrer) {
+        updated.referrer = document.referrer;
+      }
+
+      updated.captured_at = new Date().toISOString();
+      saved = updated;
+
+      localStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(saved));
+    }
+
+    return saved;
+  } catch (error) {
+    console.warn('AllChat attribution capture failed:', error);
+    return {};
+  }
+}
+
 export default function AutomotivePage() {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [formSubmitted, setFormSubmitted] = useState<boolean>(false);
@@ -41,21 +114,24 @@ export default function AutomotivePage() {
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
 
-  // Phones: a sticky "Book Free Demo" bar appears once the visitor scrolls past the hero.
   const [showMobileBar, setShowMobileBar] = useState(false);
+
   useMotionValueEvent(scrollY, 'change', (y) => {
-    // Hidden while a pinned scroll scene fills the screen: each scene ends with its own CTA,
-    // and the bar would otherwise cover the bottom of the animation.
     const inScene = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]')).some((el) => {
       const r = el.getBoundingClientRect();
       return r.top <= 1 && r.bottom >= window.innerHeight - 1;
     });
+
     const next = y > 600 && !inScene;
     setShowMobileBar((prev) => (prev === next ? prev : next));
   });
 
-  // Fire the GTM event only after the Thank You UI has rendered.
-  // The ref prevents duplicate events if React re-runs effects.
+  // Capture ad attribution when the visitor lands on this page.
+  useEffect(() => {
+    captureAttribution();
+  }, []);
+
+  // Fire GTM event only after the Thank You UI has rendered.
   useEffect(() => {
     if (!formSubmitted || demoEventFiredRef.current) return;
 
@@ -74,10 +150,10 @@ export default function AutomotivePage() {
     });
   }, [formSubmitted, demoEventId]);
 
-  /* Hide the global Navbar from layout.tsx while on this page */
   useEffect(() => {
     const globalNavbar = document.querySelector<HTMLElement>('header, nav');
     if (globalNavbar) globalNavbar.style.display = 'none';
+
     return () => {
       if (globalNavbar) globalNavbar.style.display = '';
     };
@@ -85,21 +161,23 @@ export default function AutomotivePage() {
 
   useEffect(() => {
     document.title = 'AllChat for Automotive — Sell More Cars on WhatsApp';
+
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') setModalOpen(false);
     };
+
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   useEffect(() => {
     document.body.style.overflow = modalOpen ? 'hidden' : '';
+
     return () => {
       document.body.style.overflow = '';
     };
   }, [modalOpen]);
 
-  /* ── Handlers ── */
   const openModal = (): void => {
     demoEventFiredRef.current = false;
     setFormSubmitted(false);
@@ -118,10 +196,15 @@ export default function AutomotivePage() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     const eventId = crypto.randomUUID();
+
+    // Read saved attribution again at submission time.
+    const attribution = captureAttribution();
+
     const payload = {
       ...Object.fromEntries(formData.entries()),
       event_id: eventId,
       event_source_url: window.location.href,
+      attribution,
     };
 
     setIsSubmitting(true);
@@ -142,10 +225,8 @@ export default function AutomotivePage() {
         throw new Error(result.error || 'Your request could not be sent. Please try again.');
       }
 
-      // Keep this same ID for browser Pixel (via GTM) and server-side CAPI.
+      // Keep the same ID for browser Pixel and server-side CAPI.
       setDemoEventId(eventId);
-
-      // Show success only after the API confirms the request.
       setFormSubmitted(true);
 
       window.setTimeout(() => {
@@ -160,7 +241,9 @@ export default function AutomotivePage() {
     } catch (error) {
       console.error('AllChat demo form error:', error);
 
-      setSubmitError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+      setSubmitError(
+        error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -168,7 +251,6 @@ export default function AutomotivePage() {
 
   return (
     <div className="auto-page">
-      {/* ═══════════ Local nav (Apple-style) ═══════════ */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#d6f3df] bg-[rgba(240,253,246,0.97)] lg:bg-[rgba(240,253,246,0.82)] lg:backdrop-blur-xl lg:backdrop-saturate-150">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 lg:px-8">
           <a href="#" className="flex items-center gap-3" aria-label="AllChat for Automotive, back to top">
@@ -178,6 +260,7 @@ export default function AutomotivePage() {
               Automotive
             </span>
           </a>
+
           <nav aria-label="Page sections" className="hidden items-center gap-7 md:flex">
             {NAV_LINKS.map((l) => (
               <a key={l.href} href={l.href} className="text-[13px] font-medium text-[#4b6358] transition hover:text-[#075e54]">
@@ -185,6 +268,7 @@ export default function AutomotivePage() {
               </a>
             ))}
           </nav>
+
           <button
             onClick={openModal}
             className="rounded-full bg-gradient-to-r from-[#25d366] to-[#128c7e] px-4 py-2 text-[12.5px] font-semibold text-white shadow-md shadow-emerald-600/30 transition hover:-translate-y-0.5"
@@ -192,6 +276,7 @@ export default function AutomotivePage() {
             Book Free Demo
           </button>
         </div>
+
         <motion.div style={{ scaleX: progress }} className="h-[2px] origin-left bg-gradient-to-r from-[#25d366] to-[#128c7e]" />
       </header>
 
@@ -209,7 +294,6 @@ export default function AutomotivePage() {
       <FAQ />
       <FinalCTA onBookDemo={openModal} />
 
-      {/* ═══════════ Mobile sticky CTA bar ═══════════ */}
       <AnimatePresence>
         {showMobileBar && !modalOpen && (
           <motion.div
@@ -226,6 +310,7 @@ export default function AutomotivePage() {
               >
                 <CalendarCheck className="h-4 w-4" /> Book Free Demo
               </button>
+
               <a
                 href={WHATSAPP_NUMBER_URL}
                 target="_blank"
@@ -240,7 +325,6 @@ export default function AutomotivePage() {
         )}
       </AnimatePresence>
 
-      {/* ═══════════ Floating WhatsApp button (desktop & tablet) ═══════════ */}
       <a
         href={WHATSAPP_NUMBER_URL}
         target="_blank"

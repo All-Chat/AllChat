@@ -7,6 +7,53 @@ export const runtime = 'nodejs';
 const resend = new Resend(process.env.RESEND_API_KEY);
 const META_GRAPH_API_VERSION = 'v25.0';
 
+type Attribution = {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  utm_id?: string;
+  gclid?: string;
+  fbclid?: string;
+  msclkid?: string;
+  landing_page?: string;
+  referrer?: string;
+  captured_at?: string;
+};
+
+function cleanText(value: unknown, maxLength = 500): string {
+  if (typeof value !== 'string') return '';
+
+  return value
+    .replace(/[\r\n\t]/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function cleanAttribution(value: unknown): Attribution {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {};
+  }
+
+  const raw = value as Record<string, unknown>;
+
+  return {
+    utm_source: cleanText(raw.utm_source),
+    utm_medium: cleanText(raw.utm_medium),
+    utm_campaign: cleanText(raw.utm_campaign),
+    utm_term: cleanText(raw.utm_term),
+    utm_content: cleanText(raw.utm_content),
+    utm_id: cleanText(raw.utm_id),
+    gclid: cleanText(raw.gclid),
+    fbclid: cleanText(raw.fbclid),
+    msclkid: cleanText(raw.msclkid),
+    landing_page: cleanText(raw.landing_page, 2000),
+    referrer: cleanText(raw.referrer, 2000),
+    captured_at: cleanText(raw.captured_at, 100),
+  };
+}
+
 function sha256(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
@@ -24,6 +71,7 @@ function getCookie(cookieHeader: string, name: string): string | undefined {
   if (!item) return undefined;
 
   const value = item.slice(name.length + 1);
+
   try {
     return decodeURIComponent(value);
   } catch {
@@ -46,7 +94,6 @@ async function sendMetaLead(input: {
   const pixelId = process.env.META_PIXEL_ID;
   const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
 
-  // Do not fail the lead form if CAPI credentials have not been configured yet.
   if (!pixelId || !accessToken) {
     console.warn('Meta CAPI skipped: META_PIXEL_ID or META_CAPI_ACCESS_TOKEN is missing.');
     return false;
@@ -59,6 +106,7 @@ async function sendMetaLead(input: {
   };
 
   const lastName = normaliseName(input.lastName);
+
   if (lastName) userData.ln = [sha256(lastName)];
   if (input.clientIp) userData.client_ip_address = input.clientIp;
   if (input.userAgent) userData.client_user_agent = input.userAgent;
@@ -75,6 +123,7 @@ async function sendMetaLead(input: {
   };
 
   const endpoint = `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(accessToken)}`;
+
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -88,6 +137,7 @@ async function sendMetaLead(input: {
   });
 
   const result = await response.json().catch(() => ({}));
+
   if (!response.ok) {
     console.error('Meta CAPI request failed:', result);
     return false;
@@ -97,6 +147,7 @@ async function sendMetaLead(input: {
     events_received: result.events_received,
     fbtrace_id: result.fbtrace_id,
   });
+
   return true;
 }
 
@@ -110,6 +161,8 @@ export async function POST(request: NextRequest) {
     const phone = String(body.phone ?? '').replace(/\D/g, '');
     const email = String(body.email ?? '').trim();
     const eventId = String(body.event_id ?? '').trim();
+
+    const attribution = cleanAttribution(body.attribution);
 
     if (!firstName || !service || !phone || !email) {
       return NextResponse.json(
@@ -145,13 +198,31 @@ export async function POST(request: NextRequest) {
 
     if (!apiKey || !fromEmail || !toEmail) {
       console.error('Missing Resend environment variables.');
+
       return NextResponse.json(
         { success: false, error: 'Email service is not configured. Please try again later.' },
         { status: 500 }
       );
     }
 
-    // 1) Send the demo request email first. Only accepted submissions become Leads.
+    const attributionLines = [
+      '',
+      '--- Marketing Attribution ---',
+      `UTM Source: ${attribution.utm_source || 'Not available'}`,
+      `UTM Medium: ${attribution.utm_medium || 'Not available'}`,
+      `UTM Campaign: ${attribution.utm_campaign || 'Not available'}`,
+      `UTM Term: ${attribution.utm_term || 'Not available'}`,
+      `UTM Content: ${attribution.utm_content || 'Not available'}`,
+      `UTM ID: ${attribution.utm_id || 'Not available'}`,
+      `Google Click ID (GCLID): ${attribution.gclid || 'Not available'}`,
+      `Facebook Click ID (FBCLID): ${attribution.fbclid || 'Not available'}`,
+      `Microsoft Click ID (MSCLKID): ${attribution.msclkid || 'Not available'}`,
+      `Original Landing Page: ${attribution.landing_page || 'Not available'}`,
+      `Referrer: ${attribution.referrer || 'Not available'}`,
+      `Attribution Captured At: ${attribution.captured_at || 'Not available'}`,
+    ];
+
+    // 1) Send the demo request email first.
     const { data, error } = await resend.emails.send({
       from: fromEmail,
       to: [toEmail],
@@ -166,38 +237,44 @@ export async function POST(request: NextRequest) {
         `Phone: +91 ${phone}`,
         `Email: ${email}`,
         `Event ID: ${eventId}`,
+        ...attributionLines,
       ].join('\n'),
     });
 
     if (error) {
       console.error('Resend email error:', error);
+
       return NextResponse.json(
         { success: false, error: 'Your request could not be sent. Please try again.' },
         { status: 502 }
       );
     }
 
-    // 2) Send the same Lead event to Meta CAPI using the browser-generated event_id.
-    // CAPI failure must not undo a successfully submitted demo request.
+    // 2) Send the same Lead event to Meta CAPI.
     const forwardedFor = request.headers.get('x-forwarded-for');
+
     const clientIp = forwardedFor?.split(',')[0]?.trim()
       || request.headers.get('x-real-ip')
       || undefined;
+
     const cookieHeader = request.headers.get('cookie') ?? '';
     const referer = request.headers.get('referer');
     const bodyUrl = typeof body.event_source_url === 'string' ? body.event_source_url : '';
 
     let eventSourceUrl = `${new URL(request.url).origin}/automotive`;
+
     try {
       const candidate = referer || bodyUrl;
+
       if (candidate) {
         const parsed = new URL(candidate);
+
         if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
           eventSourceUrl = parsed.toString();
         }
       }
     } catch {
-      // Keep the safe default URL if the supplied URL is malformed.
+      // Keep safe default URL.
     }
 
     const metaCapiSent = await sendMetaLead({
@@ -223,6 +300,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('AllChat demo form API error:', error);
+
     return NextResponse.json(
       { success: false, error: 'Something went wrong. Please try again.' },
       { status: 500 }
