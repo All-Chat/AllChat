@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
+import { CalendarCheck } from 'lucide-react';
 import Hero from './_components/Hero';
 import PhoneAssembly from './_components/PhoneAssembly';
 import DemoModal from './_components/DemoModal';
@@ -37,8 +38,21 @@ export default function AutomotivePage() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitError, setSubmitError] = useState<string>('');
 
-  const { scrollYProgress } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
+
+  // Phones: a sticky "Book Free Demo" bar appears once the visitor scrolls past the hero.
+  const [showMobileBar, setShowMobileBar] = useState(false);
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    // Hidden while a pinned scroll scene fills the screen: each scene ends with its own CTA,
+    // and the bar would otherwise cover the bottom of the animation.
+    const inScene = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]')).some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top <= 1 && r.bottom >= window.innerHeight - 1;
+    });
+    const next = y > 600 && !inScene;
+    setShowMobileBar((prev) => (prev === next ? prev : next));
+  });
 
   // Fire the GTM event only after the Thank You UI has rendered.
   // The ref prevents duplicate events if React re-runs effects.
@@ -155,7 +169,7 @@ export default function AutomotivePage() {
   return (
     <div className="auto-page">
       {/* ═══════════ Local nav (Apple-style) ═══════════ */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#d6f3df] bg-[rgba(240,253,246,0.82)] backdrop-blur-xl backdrop-saturate-150">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#d6f3df] bg-[rgba(240,253,246,0.97)] lg:bg-[rgba(240,253,246,0.82)] lg:backdrop-blur-xl lg:backdrop-saturate-150">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 lg:px-8">
           <a href="#" className="flex items-center gap-3" aria-label="AllChat for Automotive, back to top">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -182,26 +196,57 @@ export default function AutomotivePage() {
       </header>
 
       <Hero onBookDemo={openModal} />
-      <PhoneAssembly />
-      <WhyHub />
+      <PhoneAssembly onBookDemo={openModal} />
+      <WhyHub onBookDemo={openModal} />
       <Highlights />
-      <CampaignScene />
-      <WorkflowScene />
+      <CampaignScene onBookDemo={openModal} />
+      <WorkflowScene onBookDemo={openModal} />
       <DealerBento onBookDemo={openModal} />
       <HowItWorks />
       <Testimonials />
+      <Included onBookDemo={openModal} />
       <Pricing onBookDemo={openModal} />
-      <Included />
       <FAQ />
       <FinalCTA onBookDemo={openModal} />
 
-      {/* ═══════════ Floating WhatsApp button ═══════════ */}
+      {/* ═══════════ Mobile sticky CTA bar ═══════════ */}
+      <AnimatePresence>
+        {showMobileBar && !modalOpen && (
+          <motion.div
+            initial={{ y: 100 }}
+            animate={{ y: 0 }}
+            exit={{ y: 100 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d6f3df] bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_-12px_rgba(7,94,84,0.35)] md:hidden"
+          >
+            <div className="flex items-center gap-2">
+              <button
+                onClick={openModal}
+                className="auto-btn-primary flex flex-1 items-center justify-center gap-2 !px-4 !py-3 text-[14.5px]"
+              >
+                <CalendarCheck className="h-4 w-4" /> Book Free Demo
+              </button>
+              <a
+                href={WHATSAPP_NUMBER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat with us on WhatsApp"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-white shadow-md"
+              >
+                <WhatsAppIcon className="h-6 w-6" />
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ═══════════ Floating WhatsApp button (desktop & tablet) ═══════════ */}
       <a
         href={WHATSAPP_NUMBER_URL}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="auto-wa fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full auto-pulse bg-gradient-to-br from-[#25d366] to-[#075e54] shadow-[0_12px_40px_-8px_rgba(37,211,102,0.7)] transition-transform hover:scale-110"
+        className="auto-wa fixed bottom-5 right-5 z-40 hidden h-14 w-14 items-center justify-center rounded-full auto-pulse bg-gradient-to-br from-[#25d366] to-[#075e54] shadow-[0_12px_40px_-8px_rgba(37,211,102,0.7)] transition-transform hover:scale-110 md:flex"
       >
         <span className="auto-wa-tooltip">Chat with us on WhatsApp</span>
         <WhatsAppIcon className="h-7 w-7 text-white" />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   motion,
   useMotionValue,
@@ -12,7 +12,8 @@ import {
   type MotionValue,
 } from 'framer-motion';
 import { BadgeCheck, Gauge, Users, Car, Paperclip, Mic, Camera, Tag, UserCheck, Phone, Video } from 'lucide-react';
-import { CarArt, EASE } from './primitives';
+import { ArrowRight, CalendarCheck, Check } from 'lucide-react';
+import { CarArt, EASE, ScrollHint, useDirectProgress, useFitBox, useLite } from './primitives';
 
 /* Phone screen coordinate system (face-on) */
 const W = 290;
@@ -27,41 +28,48 @@ const LAYER_COUNT = 5;
 const LAND_END = LAND_START + LAND_STEP * LAYER_COUNT; // 0.77
 const FACE_END = 0.9;
 
-const STEPS = [
+const STEPS: Step[] = [
   {
     kicker: 'Anatomy of a lead',
-    title: 'Built layer by layer.',
-    desc: 'Keep scrolling and watch AllChat turn a 2 AM inquiry into a qualified, assigned lead, one piece at a time.',
+    title: 'Watch a lead get built, layer by layer.',
+    desc: 'Scroll down and see how AllChat turns a 2 AM WhatsApp inquiry into a qualified, assigned lead.',
   },
   {
-    kicker: 'Layer 01',
+    kicker: 'Layer 01 · Foundation',
     title: 'Official WhatsApp Business API.',
-    desc: 'The foundation. AllChat runs on the official Meta WhatsApp Business Platform.',
+    desc: 'Built on the official Meta platform. Connect your number in minutes.',
+    chips: ['Official WhatsApp API', 'Meta Embedded Signup', 'Your own number'],
   },
   {
-    kicker: 'Layer 02',
-    title: 'Your dealership, front and centre.',
-    desc: 'Your business name and profile appear at the top of every conversation.',
+    kicker: 'Layer 02 · Team',
+    title: 'One number. Your whole team.',
+    desc: 'Every salesperson and service advisor works from one shared inbox.',
+    chips: ['Shared Team Inbox', 'Multi-agent live chat', 'Role-based access'],
   },
   {
-    kicker: 'Layer 03',
+    kicker: 'Layer 03 · Capture',
     title: 'A lead arrives at 2:04 AM.',
-    desc: 'Buyers message when they are ready. AllChat captures every inquiry, 24×7.',
+    desc: 'Buyers message when they are ready. AllChat captures and saves every inquiry, 24×7.',
+    chips: ['Lead management', '24×7 lead capture', 'Contact import'],
   },
   {
-    kicker: 'Layer 04',
+    kicker: 'Layer 04 · AI',
     title: 'AI replies with a rich car card.',
-    desc: 'Image, specs, price and buttons, sent instantly by your AI bot. No one needs to be on night shift.',
+    desc: 'Image, specs, price and buttons, sent instantly. No one needs to be on night shift.',
+    chips: ['AI Chatbot', 'Rich media templates', 'Quick-reply buttons'],
   },
   {
-    kicker: 'Layer 05',
+    kicker: 'Layer 05 · Automation',
     title: 'Tagged, assigned, never missed.',
-    desc: 'AllChat tags the lead as hot and routes it to the right salesperson before the showroom opens.',
+    desc: 'The lead is tagged hot, routed to sales and logged to your sheet automatically.',
+    chips: ['Tags', 'Auto-assign', 'Chat transfer', 'Google Sheets sync'],
   },
   {
     kicker: 'Assembled',
-    title: 'From first message to sales-ready lead.',
-    desc: 'All of it inside WhatsApp, the app your buyers already use every day.',
+    title: 'Every tool a dealership needs. One chat.',
+    desc: 'From first message to sales-ready lead, all inside WhatsApp.',
+    chips: ['Bulk campaigns', 'Automation flows', 'Team inbox', 'Chat transfer', 'Lead management', 'Google Sheets', 'Analytics'],
+    final: true,
   },
 ];
 
@@ -71,22 +79,7 @@ function stepFor(p: number): number {
   return Math.min(LAYER_COUNT, Math.floor((p - LAND_START) / LAND_STEP) + 1);
 }
 
-/** Fits the 3D stage to the viewport. */
-export function useStageScale(base = 720) {
-  const [scale, setScale] = useState(1);
-  useEffect(() => {
-    const update = () => {
-      const isDesktop = window.innerWidth >= 1024;
-      const availH = window.innerHeight - (isDesktop ? 80 : 250);
-      const availW = isDesktop ? window.innerWidth * 0.5 : window.innerWidth - 32;
-      setScale(Math.max(0.5, Math.min(1, availH / base, availW / 420)));
-    };
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [base]);
-  return scale;
-}
+export type Step = { kicker: string; title: string; desc: string; chips?: string[]; final?: boolean };
 
 /** Stacked step captions; only the active one is visible. */
 export function StepCaptions({
@@ -94,25 +87,32 @@ export function StepCaptions({
   step,
   segments,
   dark = true,
+  onBookDemo,
+  ctaLabel = 'See it with your leads',
 }: {
-  steps: { kicker: string; title: string; desc: string }[];
+  steps: Step[];
   step: number;
   segments: number;
   dark?: boolean;
+  onBookDemo?: () => void;
+  ctaLabel?: string;
 }) {
   return (
     <>
-      <div className="mb-6 flex gap-1.5">
+      <div className="mb-3 flex items-center gap-1.5 lg:mb-6">
         {Array.from({ length: segments }).map((_, i) => (
-          <div key={i} className={`h-[3px] w-8 overflow-hidden rounded-full sm:w-10 ${dark ? 'bg-white/20' : 'bg-[#075e54]/15'}`}>
+          <div key={i} className={`h-[3px] w-6 overflow-hidden rounded-full sm:w-10 ${dark ? 'bg-white/20' : 'bg-[#075e54]/15'}`}>
             <motion.div
               className="h-full origin-left rounded-full bg-[#25d366]"
               initial={false}
               animate={{ scaleX: step > i ? 1 : 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
+              transition={{ duration: 0.4, ease: EASE }}
             />
           </div>
         ))}
+        <span className={`ml-2 text-[11px] font-semibold tabular-nums ${dark ? 'text-white/60' : 'text-[#4b6358]'}`}>
+          {Math.min(step, segments)}/{segments}
+        </span>
       </div>
       <div className="grid">
         {steps.map((s, i) => {
@@ -123,19 +123,44 @@ export function StepCaptions({
               aria-hidden={!active}
               className="[grid-area:1/1]"
               initial={false}
-              animate={{ opacity: active ? 1 : 0, y: active ? 0 : i < step ? -16 : 24 }}
-              transition={{ duration: 0.45, ease: EASE }}
+              animate={{ opacity: active ? 1 : 0, y: active ? 0 : i < step ? -14 : 20 }}
+              transition={{ duration: 0.35, ease: EASE }}
               style={{ pointerEvents: active ? 'auto' : 'none' }}
             >
-              <div className={`text-[12px] font-bold uppercase tracking-[0.2em] ${dark ? 'text-[#25d366]' : 'text-[#128c7e]'}`}>
+              <div className={`text-[10.5px] font-bold uppercase tracking-[0.2em] sm:text-[12px] ${dark ? 'text-[#25d366]' : 'text-[#128c7e]'}`}>
                 {s.kicker}
               </div>
-              <h2 className={`auto-display mt-3 text-[30px] leading-[1.05] sm:text-5xl lg:text-[54px] ${dark ? 'text-white' : 'text-[#06231a]'}`}>
+              <h2 className={`auto-display mt-1.5 text-[22px] leading-[1.1] sm:mt-3 sm:text-5xl lg:text-[52px] ${dark ? 'text-white' : 'text-[#06231a]'}`}>
                 {s.title}
               </h2>
-              <p className={`mt-4 max-w-md text-[15px] leading-relaxed sm:text-lg ${dark ? 'text-emerald-50/75' : 'text-[#4b6358]'}`}>
+              <p className={`mt-1.5 line-clamp-2 max-w-md text-[13.5px] leading-snug sm:mt-4 sm:line-clamp-none sm:text-lg sm:leading-relaxed ${dark ? 'text-emerald-50/75' : 'text-[#4b6358]'}`}>
                 {s.desc}
               </p>
+              {s.chips && (
+                <div className="mt-2.5 flex max-w-lg flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
+                  {s.chips.map((c, ci) => (
+                    <span
+                      key={c}
+                      className={`${ci >= 3 ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold sm:px-2.5 sm:py-1 sm:text-[12.5px] ${
+                        dark ? 'border border-white/15 bg-white/10 text-emerald-50' : 'border border-[#d6f3df] bg-white text-[#075e54]'
+                      }`}
+                    >
+                      <Check className="h-3 w-3 text-[#25d366]" />
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {s.final && onBookDemo && (
+                <button
+                  onClick={onBookDemo}
+                  tabIndex={active ? 0 : -1}
+                  className="auto-btn-primary mt-3 inline-flex items-center gap-2 !px-4 !py-2.5 text-[13.5px] sm:mt-6 sm:!px-5 sm:!py-3 sm:text-[14px]"
+                >
+                  <CalendarCheck className="h-4 w-4" /> {ctaLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
             </motion.div>
           );
         })}
@@ -144,13 +169,16 @@ export function StepCaptions({
   );
 }
 
-export default function PhoneAssembly() {
+export default function PhoneAssembly({ onBookDemo }: { onBookDemo?: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.0005 });
   const finished = useMotionValue(1);
-  const p = reduce ? finished : smooth;
+  // Phones: follow the finger directly (a spring here reads as lag) and drop GPU-heavy effects.
+  const lite = useLite();
+  const direct = useDirectProgress(scrollYProgress);
+  const p = reduce ? finished : lite ? direct : smooth;
 
   const [step, setStep] = useState(reduce ? STEPS.length - 1 : 0);
   useMotionValueEvent(p, 'change', (v) => {
@@ -158,7 +186,9 @@ export default function PhoneAssembly() {
     setStep((prev) => (prev === s ? prev : s));
   });
 
-  const scale = useStageScale();
+  const stageRef = useRef<HTMLDivElement>(null);
+  // Phones get a flat phone (needs only its own size); desktop needs headroom for the 3D exploded view.
+  const scale = useFitBox(stageRef, lite ? W + 16 : 420, lite ? H + 16 : 720);
 
   const rotateX = useTransform(p, [0, LAND_END, FACE_END], [58, 54, 0]);
   const rotateZ = useTransform(p, [0, INTRO_END, LAND_END, FACE_END], [-44, -32, -28, 0]);
@@ -171,62 +201,109 @@ export default function PhoneAssembly() {
     <section
       ref={ref}
       id="anatomy"
+      data-scene
       aria-label="How AllChat turns an inquiry into a lead"
-      className="auto-deep relative"
-      style={{ height: reduce ? 'auto' : '520vh' }}
+      className={`auto-deep relative ${reduce ? '' : 'h-[400vh] lg:h-[520vh]'}`}
     >
       <div className={`${reduce ? 'relative py-24' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
         <div className="auto-grid-lines pointer-events-none absolute inset-0 opacity-20" />
-        <motion.div
-          style={{ opacity: glow }}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(37,211,102,0.35),transparent_62%)] lg:left-[68%]"
-        />
+        {!lite && (
+          <motion.div
+            style={{ opacity: glow, willChange: 'opacity' }}
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(37,211,102,0.35),transparent_62%)] lg:left-[68%]"
+          />
+        )}
 
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pt-24 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-8 lg:px-8 lg:pt-0">
-          <div className="relative z-10 min-h-[170px] lg:min-h-[300px]">
-            <StepCaptions steps={STEPS} step={step} segments={LAYER_COUNT} />
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pb-4 pt-[72px] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-8 lg:px-8 lg:pb-0 lg:pt-0">
+          <div className="relative z-10 shrink-0 lg:min-h-[340px]">
+            <StepCaptions steps={STEPS} step={step} segments={LAYER_COUNT} onBookDemo={onBookDemo} />
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center lg:h-full">
-            <div style={{ transform: `scale(${scale})` }}>
-              <div style={{ perspective: 2200, width: W, height: H }}>
-                <motion.div
-                  className="relative"
-                  style={{ width: W, height: H, transformStyle: 'preserve-3d', rotateX, rotateZ, scale: stageScale, y: stageY }}
-                >
-                  <motion.div
-                    style={{ opacity: shadowOpacity, transform: 'translateZ(-60px)' }}
-                    className="absolute inset-4 rounded-[56px] bg-black/40 blur-2xl"
-                  />
-                  <Layer p={p} index={0}>
-                    <PhoneBody />
-                  </Layer>
-                  <Layer p={p} index={1}>
-                    <Wallpaper />
-                  </Layer>
-                  <Layer p={p} index={2}>
-                    <ChatHeader />
-                  </Layer>
-                  <Layer p={p} index={3}>
-                    <InboundBubble />
-                  </Layer>
-                  <Layer p={p} index={4}>
-                    <CarCardBubble />
-                  </Layer>
-                  <Layer p={p} index={5}>
-                    <RoutingLayer />
-                  </Layer>
-                </motion.div>
+          <div ref={stageRef} className="relative mt-3 flex min-h-0 flex-1 items-center justify-center lg:mt-0 lg:h-full">
+            <div style={{ width: W * scale, height: H * scale }} className="relative shrink-0">
+              <div style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left' }} className="absolute left-0 top-0">
+                {lite ? (
+                  <FlatStage p={p} />
+                ) : (
+                  <div style={{ perspective: 2200, width: W, height: H }}>
+                    <motion.div
+                      className="relative"
+                      style={{ width: W, height: H, transformStyle: 'preserve-3d', rotateX, rotateZ, scale: stageScale, y: stageY }}
+                    >
+                      <motion.div
+                        style={{ opacity: shadowOpacity, transform: 'translateZ(-60px)' }}
+                        className="absolute inset-4 rounded-[56px] bg-black/40 blur-2xl"
+                      />
+                      <Layer p={p} index={0}>
+                        <PhoneBody />
+                      </Layer>
+                      <Layer p={p} index={1}>
+                        <Wallpaper />
+                      </Layer>
+                      <Layer p={p} index={2}>
+                        <ChatHeader />
+                      </Layer>
+                      <Layer p={p} index={3}>
+                        <InboundBubble />
+                      </Layer>
+                      <Layer p={p} index={4}>
+                        <CarCardBubble />
+                      </Layer>
+                      <Layer p={p} index={5}>
+                        <RoutingLayer />
+                      </Layer>
+                    </motion.div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
+        {!reduce && <ScrollHint p={p} dark label={lite ? 'Swipe up to build it' : 'Scroll to build it'} />}
       </div>
     </section>
   );
 }
 
-/* ───────────── A single floating layer ───────────── */
+/* ───────────── Phones: flat build — each layer drops into the phone ─────────────
+   Only translate/opacity (GPU-composited), no 3D or animated shadows, so it stays smooth. */
+function FlatStage({ p }: { p: MotionValue<number> }) {
+  return (
+    <div className="relative" style={{ width: W, height: H }}>
+      <PhoneBody />
+      <FlatLayer p={p} index={1}>
+        <Wallpaper />
+      </FlatLayer>
+      <FlatLayer p={p} index={2}>
+        <ChatHeader />
+      </FlatLayer>
+      <FlatLayer p={p} index={3}>
+        <InboundBubble />
+      </FlatLayer>
+      <FlatLayer p={p} index={4}>
+        <CarCardBubble />
+      </FlatLayer>
+      <FlatLayer p={p} index={5}>
+        <RoutingLayer />
+      </FlatLayer>
+    </div>
+  );
+}
+
+function FlatLayer({ p, index, children }: { p: MotionValue<number>; index: number; children: ReactNode }) {
+  const start = LAND_START + (index - 1) * LAND_STEP;
+  const end = start + LAND_STEP * 0.7;
+  const opacity = useTransform(p, [start, start + LAND_STEP * 0.3], [0, 1]);
+  const y = useTransform(p, [start, end], [-90, 0]);
+  const scale = useTransform(p, [start, end], [1.06, 1]);
+  return (
+    <motion.div className="absolute inset-0" style={{ opacity, y, scale }}>
+      {children}
+    </motion.div>
+  );
+}
+
+/* ───────────── Desktop: a single floating layer in 3D ───────────── */
 function Layer({ p, index, children }: { p: MotionValue<number>; index: number; children: ReactNode }) {
   const landStart = LAND_START + (index - 1) * LAND_STEP;
   const landEnd = landStart + LAND_STEP;
@@ -249,11 +326,9 @@ function Layer({ p, index, children }: { p: MotionValue<number>; index: number; 
   );
 
   return (
-    <motion.div className="absolute inset-0" style={{ z, opacity, transformStyle: 'preserve-3d' }}>
+    <motion.div className="absolute inset-0" style={{ z, opacity, transformStyle: 'preserve-3d', willChange: 'transform, opacity' }}>
       {children}
-      {index > 0 && (
-        <motion.div className="pointer-events-none absolute inset-[9px] rounded-[44px]" style={{ boxShadow }} />
-      )}
+      {index > 0 && <motion.div className="pointer-events-none absolute inset-[9px] rounded-[44px]" style={{ boxShadow }} />}
     </motion.div>
   );
 }

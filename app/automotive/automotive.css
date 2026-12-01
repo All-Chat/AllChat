@@ -216,6 +216,25 @@
   100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
 }
 
+/* Scroll-cue animations in CSS (cheap, and they stop costing anything once hidden) */
+.auto-hint-dot { animation: auto-hint-dot 1.6s ease-in-out infinite; }
+@keyframes auto-hint-dot {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(9px); opacity: 0.2; }
+}
+.auto-hint-arrow { animation: auto-hint-arrow 1.2s ease-in-out infinite; display: inline-block; }
+@keyframes auto-hint-arrow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* Phones & tablets: drop continuous paint-heavy animations (pulsing shadows, floating blurred blobs) */
+@media (max-width: 1023px), (pointer: coarse) {
+  .auto-float,
+  .auto-float-slow,
+  .auto-pulse { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auto-marquee,
   .auto-float,

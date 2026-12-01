@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   motion,
   useMotionValue,
@@ -12,7 +12,9 @@ import {
   type MotionValue,
 } from 'framer-motion';
 import {
+  ArrowRightLeft,
   BarChart3,
+  Contact,
   Bot,
   CheckCheck,
   Clock,
@@ -28,8 +30,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { CarArt, Eyebrow, H2, WhatsAppIcon } from './primitives';
-import { StepCaptions } from './PhoneAssembly';
+import { CarArt, Eyebrow, H2, ScrollHint, WhatsAppIcon, useDirectProgress, useFitBox, useLite } from './primitives';
+import { StepCaptions, type Step } from './PhoneAssembly';
 
 /* ───────────── shared helpers ───────────── */
 function useSceneProgress(ref: React.RefObject<HTMLElement | null>) {
@@ -37,7 +39,10 @@ function useSceneProgress(ref: React.RefObject<HTMLElement | null>) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.0005 });
   const done = useMotionValue(1);
-  return { p: reduce ? done : smooth, reduce };
+  // Phones follow the finger directly; a spring on touch scrolling reads as lag.
+  const lite = useLite();
+  const direct = useDirectProgress(scrollYProgress);
+  return { p: reduce ? done : lite ? direct : smooth, reduce, lite };
 }
 
 function useStep(p: MotionValue<number>, edges: number[], initial: number) {
@@ -50,22 +55,6 @@ function useStep(p: MotionValue<number>, edges: number[], initial: number) {
     setStep((prev) => (prev === s ? prev : s));
   });
   return step;
-}
-
-function useFit(width: number, height: number, sideBySide = true) {
-  const [scale, setScale] = useState(1);
-  useEffect(() => {
-    const update = () => {
-      const desktop = window.innerWidth >= 1024;
-      const availW = desktop && sideBySide ? window.innerWidth * 0.52 : window.innerWidth - 32;
-      const availH = window.innerHeight - (desktop ? 120 : 270);
-      setScale(Math.max(0.45, Math.min(1, availW / width, availH / height)));
-    };
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [width, height, sideBySide]);
-  return scale;
 }
 
 /* Animates a child in over [a, b] of the scene progress. */
@@ -106,21 +95,23 @@ function Num({ p, range, to }: { p: MotionValue<number>; range: [number, number]
    1. WHY ALLCHAT — six tools fly in and dock around one hub
    ═══════════════════════════════════════════════════════════ */
 const WHY: { icon: LucideIcon; title: string; desc: string; from: { x: number; y: number; rotate: number } }[] = [
-  { icon: ShieldCheck, title: 'Official WhatsApp API', desc: 'Direct Meta integration', from: { x: -520, y: -260, rotate: -18 } },
-  { icon: Bot, title: 'AI Chat Automation', desc: 'Instant replies & smart flows', from: { x: -640, y: 40, rotate: 12 } },
-  { icon: Users, title: 'Shared Team Inbox', desc: 'Multiple agents, one number', from: { x: -480, y: 320, rotate: -10 } },
-  { icon: Megaphone, title: 'Broadcast Campaigns', desc: 'Send offers with live reports', from: { x: 520, y: -280, rotate: 16 } },
-  { icon: Plug, title: 'CRM & Lead Integration', desc: 'Google Sheets, APIs & Webhooks', from: { x: 640, y: 20, rotate: -14 } },
-  { icon: BarChart3, title: 'Real-Time Analytics', desc: 'Sent, delivered, read & replies', from: { x: 500, y: 300, rotate: 10 } },
+  { icon: ShieldCheck, title: 'Official WhatsApp API', desc: 'Direct Meta integration', from: { x: -520, y: -300, rotate: -18 } },
+  { icon: Bot, title: 'AI Chatbot', desc: 'Instant replies, 24×7', from: { x: -640, y: -60, rotate: 12 } },
+  { icon: Users, title: 'Shared Team Inbox', desc: 'Many agents, one number', from: { x: -600, y: 160, rotate: -10 } },
+  { icon: ArrowRightLeft, title: 'Chat Transfer', desc: 'Hand chats to the right person', from: { x: -480, y: 360, rotate: 8 } },
+  { icon: Megaphone, title: 'Bulk Campaigns', desc: 'Offers with live reports', from: { x: 520, y: -300, rotate: 16 } },
+  { icon: Contact, title: 'Lead Management', desc: 'Tags, stages & routing', from: { x: 640, y: -40, rotate: -14 } },
+  { icon: Plug, title: 'Sheets & CRM', desc: 'Google Sheets, APIs, webhooks', from: { x: 600, y: 180, rotate: 10 } },
+  { icon: BarChart3, title: 'Real-Time Analytics', desc: 'Sent, delivered, read, replies', from: { x: 500, y: 360, rotate: -8 } },
 ];
-const ROW_CLASS: Record<number, string> = { 1: 'lg:row-start-1', 2: 'lg:row-start-2', 3: 'lg:row-start-3' };
+const ROW_CLASS: Record<number, string> = { 1: 'lg:row-start-1', 2: 'lg:row-start-2', 3: 'lg:row-start-3', 4: 'lg:row-start-4' };
 const WHY_START = 0.08;
-const WHY_STEP = 0.11;
-const WHY_DOCKED = WHY_START + WHY_STEP * 5 + 0.16; // 0.79
+const WHY_STEP = 0.08;
+const WHY_DOCKED = WHY_START + WHY_STEP * 7 + 0.14; // 0.78
 
-export function WhyHub() {
+export function WhyHub({ onBookDemo }: { onBookDemo?: () => void }) {
   const ref = useRef<HTMLElement>(null);
-  const { p, reduce } = useSceneProgress(ref);
+  const { p, reduce, lite } = useSceneProgress(ref);
   const hubScale = useTransform(p, [0, WHY_START, WHY_DOCKED, 0.9], [0.5, 0.8, 0.9, 1]);
   const hubGlow = useTransform(p, [WHY_DOCKED, 0.92], [0, 1]);
   const hubShadow = useTransform(hubGlow, (g) => `0 0 ${20 + g * 70}px rgba(37,211,102,${0.25 + g * 0.45})`);
@@ -128,12 +119,13 @@ export function WhyHub() {
   const ringOpacity = useTransform(p, [WHY_DOCKED, 0.86, 0.98], [0, 0.6, 0]);
   const docked = useTransform(p, [0, WHY_DOCKED, 0.9], [0, 0, 1]);
   const dockedCount = useTransform(p, (v) => {
-    const n = WHY.filter((_, i) => v >= WHY_START + i * WHY_STEP + 0.12).length;
-    return `${n}/6`;
+    const n = WHY.filter((_, i) => v >= WHY_START + i * WHY_STEP + 0.1).length;
+    return `${n}/${WHY.length}`;
   });
 
   return (
-    <section ref={ref} id="why" className="auto-mesh relative" style={{ height: reduce ? 'auto' : '420vh' }}>
+    <section ref={ref} id="why"
+      data-scene className={`auto-mesh relative ${reduce ? '' : 'h-[340vh] lg:h-[440vh]'}`}>
       <div className={`${reduce ? 'relative py-24' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
         <div className="auto-dots pointer-events-none absolute inset-0 opacity-60" />
         <div className="relative mx-auto flex h-full max-w-6xl flex-col items-center justify-center px-4 pt-14">
@@ -148,9 +140,9 @@ export function WhyHub() {
             </p>
           </div>
 
-          <div className="relative mt-8 grid w-full grid-cols-2 items-center gap-3 sm:mt-10 lg:grid-cols-[1fr_auto_1fr] lg:gap-16">
+          <div className="relative mt-6 grid w-full grid-cols-2 items-center gap-2.5 sm:mt-8 sm:gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-16 lg:gap-y-3">
             {/* hub (centre column on desktop, top row on mobile) */}
-            <div className="col-span-2 flex justify-center lg:col-span-1 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            <div className="col-span-2 flex justify-center lg:col-span-1 lg:col-start-2 lg:row-span-4 lg:row-start-1">
               <motion.div style={{ scale: hubScale }} className="relative flex h-24 w-24 items-center justify-center sm:h-36 sm:w-36">
                 <motion.span
                   style={{ scale: ringScale, opacity: ringOpacity }}
@@ -164,7 +156,7 @@ export function WhyHub() {
                   />
                 ))}
                 <motion.div
-                  style={{ boxShadow: hubShadow }}
+                  style={{ boxShadow: lite ? '0 0 40px rgba(37,211,102,0.45)' : hubShadow }}
                   className="relative flex h-full w-full flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#25d366] to-[#075e54] text-white"
                 >
                   <WhatsAppIcon className="h-9 w-9 sm:h-14 sm:w-14" />
@@ -175,7 +167,7 @@ export function WhyHub() {
 
             {WHY.map((c, i) => {
               const s = WHY_START + i * WHY_STEP;
-              const left = i < 3;
+              const left = i < 4;
               return (
                 <WhyCard
                   key={c.title}
@@ -184,15 +176,31 @@ export function WhyHub() {
                   docked={docked}
                   card={c}
                   left={left}
+                  lite={lite}
                   className={left ? 'lg:col-start-1' : 'lg:col-start-3'}
-                  row={(i % 3) + 1}
+                  row={(i % 4) + 1}
                 />
               );
             })}
           </div>
+          {onBookDemo && <DockedCta p={p} onBookDemo={onBookDemo} />}
         </div>
+        {!reduce && <ScrollHint p={p} label={lite ? 'Swipe up to assemble' : 'Scroll to assemble'} />}
       </div>
     </section>
+  );
+}
+
+function DockedCta({ p, onBookDemo }: { p: MotionValue<number>; onBookDemo: () => void }) {
+  const opacity = useTransform(p, [0.84, 0.9], [0, 1]);
+  const y = useTransform(p, [0.84, 0.9], [20, 0]);
+  const pointerEvents = useTransform(p, (v) => (v > 0.86 ? 'auto' : 'none'));
+  return (
+    <motion.div style={{ opacity, y, pointerEvents }} className="mt-8 hidden justify-center md:flex">
+      <button onClick={onBookDemo} className="auto-btn-primary inline-flex items-center gap-2 !py-3 text-[14px]">
+        Get all 8 in one platform · Book Free Demo
+      </button>
+    </motion.div>
   );
 }
 
@@ -202,6 +210,7 @@ function WhyCard({
   docked,
   card,
   left,
+  lite,
   className,
   row,
 }: {
@@ -210,13 +219,16 @@ function WhyCard({
   docked: MotionValue<number>;
   card: (typeof WHY)[number];
   left: boolean;
+  lite: boolean;
   className: string;
   row: number;
 }) {
   const Icon = card.icon;
   const opacity = useTransform(p, [range[0], range[0] + 0.05], [0, 1]);
-  const x = useTransform(p, range, [card.from.x, 0]);
-  const y = useTransform(p, range, [card.from.y, 0]);
+  // smaller fly-in distances on phones keep the motion readable on a narrow screen
+  const k = lite ? 0.45 : 1;
+  const x = useTransform(p, range, [card.from.x * k, 0]);
+  const y = useTransform(p, range, [card.from.y * k, 0]);
   const rotate = useTransform(p, range, [card.from.rotate, 0]);
   const scale = useTransform(p, range, [1.25, 1]);
   const blur = useTransform(p, range, ['blur(8px)', 'blur(0px)']);
@@ -224,8 +236,8 @@ function WhyCard({
   const border = useTransform(settle, (v) => `rgba(37,211,102,${0.15 + v * 0.45})`);
   return (
     <motion.div
-      style={{ opacity, x, y, rotate, scale, filter: blur, borderColor: border }}
-      className={`relative rounded-2xl border bg-white p-3.5 shadow-[0_20px_40px_-24px_rgba(7,94,84,0.45)] sm:p-5 ${className} ${ROW_CLASS[row]}`}
+      style={{ opacity, x, y, rotate, scale, filter: lite ? 'none' : blur, borderColor: border }}
+      className={`relative rounded-2xl border bg-white p-3 shadow-[0_20px_40px_-24px_rgba(7,94,84,0.45)] sm:p-4 ${className} ${ROW_CLASS[row]}`}
     >
       {/* connector to the hub (desktop) */}
       <motion.span
@@ -235,12 +247,12 @@ function WhyCard({
         }`}
       />
       <div className={`flex items-center gap-3 ${left ? 'lg:flex-row-reverse lg:text-right' : ''}`}>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-100 to-emerald-50 sm:h-12 sm:w-12">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-100 to-emerald-50 sm:h-11 sm:w-11">
           <Icon className="h-5 w-5 text-[#128c7e]" />
         </div>
         <div className="min-w-0">
-          <div className="auto-display text-[13.5px] font-bold leading-tight tracking-[-0.01em] sm:text-[17px]">{card.title}</div>
-          <div className="mt-0.5 hidden text-[13px] text-[#4b6358] sm:block">{card.desc}</div>
+          <div className="auto-display text-[13px] font-bold leading-tight tracking-[-0.01em] sm:text-[16px]">{card.title}</div>
+          <div className="mt-0.5 hidden text-[12.5px] text-[#4b6358] sm:block [@media(max-height:820px)]:!hidden">{card.desc}</div>
         </div>
       </div>
     </motion.div>
@@ -250,22 +262,23 @@ function WhyCard({
 /* ═══════════════════════════════════════════════════════════
    2. CAMPAIGN STUDIO — a broadcast assembles, then lands
    ═══════════════════════════════════════════════════════════ */
-const CAMPAIGN_STEPS = [
+const CAMPAIGN_STEPS: Step[] = [
   { kicker: 'Campaign studio', title: 'Build a campaign. Watch it land.', desc: 'Compose, target and send a rich WhatsApp broadcast in minutes.' },
-  { kicker: 'Piece 01', title: 'Start with a rich header.', desc: 'Images, videos or PDFs make every launch look premium.' },
-  { kicker: 'Piece 02', title: 'Write once. Personalise for all.', desc: 'Variables drop each buyer’s name and model into the message automatically.' },
-  { kicker: 'Piece 03', title: 'Add buttons that convert.', desc: 'Quick replies and links turn a read into a reply.' },
-  { kicker: 'Piece 04', title: 'Pick your audience.', desc: 'Import contacts from Excel, Google Sheets, your CRM or APIs.' },
-  { kicker: 'Live', title: 'Send. Track every tick.', desc: 'Sent, delivered, read and replies, updated in real time.' },
+  { kicker: 'Piece 01', title: 'Start with a rich header.', desc: 'Images, videos or PDFs make every launch look premium.', chips: ['Images', 'Videos', 'PDF brochures'] },
+  { kicker: 'Piece 02', title: 'Write once. Personalise for all.', desc: 'Variables drop each buyer’s name and model into the message automatically.', chips: ['Template management', 'Personalisation'] },
+  { kicker: 'Piece 03', title: 'Add buttons that convert.', desc: 'Quick replies and links turn a read into a reply.', chips: ['Quick replies', 'Call-to-action links'] },
+  { kicker: 'Piece 04', title: 'Pick your audience.', desc: 'Import contacts from Excel, Google Sheets, your CRM or APIs.', chips: ['Excel import', 'Google Sheets', 'Tags & segments'] },
+  { kicker: 'Live', title: 'Send. Track every tick.', desc: 'Sent, delivered, read and replies, updated in real time.', chips: ['Bulk campaigns', 'Scheduling', 'Live reports', 'Exportable reports'], final: true },
 ];
 const C = { header: [0.08, 0.2], body: [0.22, 0.38], buttons: [0.4, 0.5], audience: [0.52, 0.62], send: [0.64, 0.7], deliver: [0.7, 0.95] } as const;
 const BODY_TEXT = 'Hi Priya 👋 The all-new Elevate has arrived at our showroom. Get special launch benefits this month only.';
 
-export function CampaignScene() {
+export function CampaignScene({ onBookDemo }: { onBookDemo?: () => void }) {
   const ref = useRef<HTMLElement>(null);
-  const { p, reduce } = useSceneProgress(ref);
+  const { p, reduce, lite } = useSceneProgress(ref);
   const step = useStep(p, [C.header[0], C.body[0], C.buttons[0], C.audience[0], C.send[0]], reduce ? 5 : 0);
-  const scale = useFit(560, 640);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const scale = useFitBox(stageRef, 560, 640);
 
   const [chars, setChars] = useState(reduce ? BODY_TEXT.length : 0);
   useMotionValueEvent(p, 'change', (v) => {
@@ -279,15 +292,16 @@ export function CampaignScene() {
   const flyY = useTransform(p, [C.send[0], C.send[1]], [0, -30]);
 
   return (
-    <section ref={ref} id="campaigns" className="relative bg-white" style={{ height: reduce ? 'auto' : '480vh' }}>
+    <section ref={ref} id="campaigns"
+      data-scene className={`relative bg-white ${reduce ? '' : 'h-[380vh] lg:h-[480vh]'}`}>
       <div className={`${reduce ? 'relative py-24' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
         <div className="auto-grid-lines pointer-events-none absolute inset-0 opacity-70" />
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pt-24 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-8 lg:px-8 lg:pt-0">
-          <div className="relative z-10 min-h-[170px] lg:min-h-[300px]">
-            <StepCaptions steps={CAMPAIGN_STEPS} step={step} segments={5} dark={false} />
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pb-4 pt-[72px] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-8 lg:px-8 lg:pt-0">
+          <div className="relative z-10 shrink-0 lg:min-h-[300px]">
+            <StepCaptions steps={CAMPAIGN_STEPS} step={step} segments={5} dark={false} onBookDemo={onBookDemo} ctaLabel="Launch your first campaign" />
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center lg:h-full">
+          <div ref={stageRef} className="relative mt-3 flex min-h-0 flex-1 items-center justify-center lg:mt-0 lg:h-full">
             <div style={{ width: 560 * scale, height: 640 * scale }} className="relative shrink-0">
             <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }} className="absolute left-0 top-0 h-[640px] w-[560px]">
               {/* composer */}
@@ -401,6 +415,7 @@ export function CampaignScene() {
             </div>
           </div>
         </div>
+        {!reduce && <ScrollHint p={p} label={lite ? 'Swipe up to continue' : 'Scroll to build the campaign'} />}
       </div>
     </section>
   );
@@ -452,32 +467,34 @@ const NODE_W = 230;
 const NODE_H = 76;
 const F_START = 0.08;
 const F_STEP = 0.12;
-const FLOW_STEPS = [
+const FLOW_STEPS: Step[] = [
   { kicker: 'Automation builder', title: 'Automations that build themselves.', desc: 'Scroll to snap together a real dealership workflow, one block at a time.' },
   { kicker: 'Block 01', title: 'A buyer types “Price”.', desc: 'Keywords, forms, CRM events or Google Sheets can all start a flow.' },
   { kicker: 'Block 02', title: 'AI answers instantly.', desc: 'The price list and brochure go out in seconds, day or night.' },
   { kicker: 'Block 03', title: 'The lead gets tagged.', desc: 'Tags keep every inquiry organised by model, intent and stage.' },
   { kicker: 'Block 04', title: 'Routed to the right person.', desc: 'Leads are assigned to your sales reps automatically.' },
   { kicker: 'Block 05', title: 'Logged, no data entry.', desc: 'Every lead lands in your Google Sheet or CRM on its own.' },
-  { kicker: 'Block 06', title: 'Follow-ups on autopilot.', desc: 'Nobody slips through the cracks after the first chat.' },
+  { kicker: 'Block 06', title: 'Follow-ups on autopilot.', desc: 'Nobody slips through the cracks after the first chat.', chips: ['Automation flows', 'Tags', 'Auto-assign', 'Chat transfer', 'Google Sheets', 'Follow-ups'], final: true },
 ];
 
-export function WorkflowScene() {
+export function WorkflowScene({ onBookDemo }: { onBookDemo?: () => void }) {
   const ref = useRef<HTMLElement>(null);
-  const { p, reduce } = useSceneProgress(ref);
+  const { p, reduce, lite } = useSceneProgress(ref);
   const step = useStep(p, FLOW.map((_, i) => F_START + i * F_STEP), reduce ? FLOW.length : 0);
-  const scale = useFit(520, 600);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const scale = useFitBox(stageRef, 520, 600);
   const pulse = useTransform(p, [F_START + FLOW.length * F_STEP, 1], [0, 1]);
 
   return (
-    <section ref={ref} id="automation" className="auto-deep relative" style={{ height: reduce ? 'auto' : '480vh' }}>
+    <section ref={ref} id="automation"
+      data-scene className={`auto-deep relative ${reduce ? '' : 'h-[380vh] lg:h-[480vh]'}`}>
       <div className={`${reduce ? 'relative py-24' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.09)_1px,transparent_0)] [background-size:24px_24px]" />
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pt-24 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-8 lg:px-8 lg:pt-0">
-          <div className="relative z-10 min-h-[170px] lg:min-h-[300px]">
-            <StepCaptions steps={FLOW_STEPS} step={step} segments={FLOW.length} />
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pb-4 pt-[72px] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-8 lg:px-8 lg:pt-0">
+          <div className="relative z-10 shrink-0 lg:min-h-[300px]">
+            <StepCaptions steps={FLOW_STEPS} step={step} segments={FLOW.length} onBookDemo={onBookDemo} ctaLabel="Automate my dealership" />
           </div>
-          <div className="relative flex flex-1 items-center justify-center lg:h-full">
+          <div ref={stageRef} className="relative mt-3 flex min-h-0 flex-1 items-center justify-center lg:mt-0 lg:h-full">
             <div style={{ width: 520 * scale, height: 600 * scale }} className="relative shrink-0">
             <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }} className="absolute left-0 top-0 h-[600px] w-[520px]">
               <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 520 600" aria-hidden>
@@ -499,6 +516,7 @@ export function WorkflowScene() {
             </div>
           </div>
         </div>
+        {!reduce && <ScrollHint p={p} dark label={lite ? 'Swipe up to continue' : 'Scroll to snap it together'} />}
       </div>
     </section>
   );

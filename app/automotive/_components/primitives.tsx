@@ -14,6 +14,80 @@ import { WHATSAPP_PATH } from './data';
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
+/**
+ * True on phones/tablets (narrow or touch-first screens). Scroll scenes use it to
+ * follow the finger directly (no spring lag) and skip GPU-heavy effects.
+ */
+export function useLite() {
+  const [lite, setLite] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px), (pointer: coarse)');
+    const update = () => setLite(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return lite;
+}
+
+/**
+ * Raw scroll progress for phones, passed through a plain JS transform.
+ * Feeding useScroll({ target }) output straight into opacity lets framer-motion hand the
+ * animation to the browser's ScrollTimeline, which measures the whole page instead of the
+ * target section, so layers stayed nearly invisible. The JS hop keeps the section offsets.
+ */
+export function useDirectProgress(progress: MotionValue<number>) {
+  return useTransform(progress, (v) => v);
+}
+
+/**
+ * Scale that makes a w×h design fit inside the measured box `ref` (never above 1).
+ * Measuring the real box (instead of guessing from the window size) keeps the whole
+ * mock-up on screen on every phone, whatever the caption above it takes up.
+ */
+export function useFitBox(ref: React.RefObject<HTMLElement | null>, w: number, h: number) {
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width === 0 || height === 0) return;
+      setScale(Math.max(0.3, Math.min(1, width / w, height / h)));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, w, h]);
+  return scale;
+}
+
+/** "Keep scrolling" cue shown at the start of a sticky scroll scene; fades out once the user starts. */
+export function ScrollHint({ p, dark = false, label = 'Scroll to build it' }: { p: MotionValue<number>; dark?: boolean; label?: string }) {
+  const opacity = useTransform(p, [0, 0.04, 0.07], [1, 1, 0]);
+  const y = useTransform(p, [0, 0.07], [0, 20]);
+  return (
+    <motion.div
+      style={{ opacity, y }}
+      className="pointer-events-none absolute inset-x-0 bottom-5 z-30 flex justify-center md:bottom-6"
+      aria-hidden
+    >
+      <div
+        className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-[13px] font-semibold shadow-xl backdrop-blur ${
+          dark ? 'border border-white/20 bg-white/10 text-white' : 'border border-[#d6f3df] bg-white/90 text-[#075e54]'
+        }`}
+      >
+        <span className={`relative flex h-7 w-[18px] justify-center rounded-full border-2 ${dark ? 'border-white/70' : 'border-[#128c7e]'}`}>
+          <span className={`auto-hint-dot mt-1 h-1.5 w-1 rounded-full ${dark ? 'bg-white' : 'bg-[#128c7e]'}`} />
+        </span>
+        {label}
+        <span className="auto-hint-arrow">↓</span>
+      </div>
+    </motion.div>
+  );
+}
+
 export function WhatsAppIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>

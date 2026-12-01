@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowDown,
-  BadgeCheck,
+  Check,
   Bot,
   CalendarCheck,
   Car,
@@ -18,8 +18,9 @@ import {
   Search,
   Send,
   ShoppingBag,
+  Star,
 } from 'lucide-react';
-import { EASE } from './primitives';
+import { EASE, useDirectProgress, useLite } from './primitives';
 
 const industries = [
   { icon: Car, label: 'Automobile' },
@@ -50,13 +51,14 @@ export default function Hero({ onBookDemo }: { onBookDemo: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const p = useSpring(scrollYProgress, { stiffness: 150, damping: 30, restDelta: 0.001 });
+  const smooth = useSpring(scrollYProgress, { stiffness: 150, damping: 30, restDelta: 0.001 });
+  const lite = useLite();
+  const direct = useDirectProgress(scrollYProgress);
+  const p = lite ? direct : smooth;
 
   const rotateX = useTransform(p, [0, 0.45], [26, 0]);
   const scale = useTransform(p, [0, 0.45], [0.86, 1]);
   const deviceY = useTransform(p, [0, 0.45], [0, -40]);
-  const textOpacity = useTransform(p, [0, 0.3], [1, 0]);
-  const textY = useTransform(p, [0, 0.3], [0, -80]);
   const chipLeftY = useTransform(p, [0, 0.6], [0, -140]);
   const chipRightY = useTransform(p, [0, 0.6], [0, -220]);
 
@@ -70,21 +72,21 @@ export default function Hero({ onBookDemo }: { onBookDemo: () => void }) {
         };
 
   return (
-    <section ref={ref} className="auto-mesh relative overflow-hidden pb-24 pt-32 md:pt-40">
+    <section ref={ref} className="auto-mesh relative overflow-hidden pb-24 pt-28 md:pt-36">
       <div className="auto-grid-lines pointer-events-none absolute inset-0 opacity-60" />
       <div className="auto-float-slow pointer-events-none absolute -left-24 -top-20 h-80 w-80 rounded-full bg-emerald-300/30 blur-3xl" />
       <div className="auto-float pointer-events-none absolute -right-24 top-40 h-96 w-96 rounded-full bg-emerald-400/20 blur-3xl" />
 
-      <motion.div style={reduce ? undefined : { opacity: textOpacity, y: textY }} className="relative mx-auto max-w-5xl px-5 text-center">
+      <div className="relative mx-auto max-w-5xl px-5 text-center">
         <motion.div
           {...fadeUp(0)}
-          className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#075e54] shadow-sm"
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#075e54] shadow-sm"
         >
           <span className="auto-pulse h-2 w-2 rounded-full bg-[#25d366]" />
-          Official Meta Tech Provider
+          Official Meta Tech Provider · For automobile dealers
         </motion.div>
 
-        <h1 className="auto-display text-[44px] leading-[1.02] sm:text-7xl lg:text-[92px]">
+        <h1 className="auto-display text-[42px] leading-[1.02] sm:text-7xl lg:text-[92px]">
           <motion.span {...fadeUp(0.1)} className="block">
             Sell more cars.
           </motion.span>
@@ -93,30 +95,63 @@ export default function Hero({ onBookDemo }: { onBookDemo: () => void }) {
           </motion.span>
         </h1>
 
-        <motion.p {...fadeUp(0.36)} className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[#4b6358] sm:text-xl">
-          Official WhatsApp API and AI automation for dealerships. Reply to every lead instantly, run bulk
-          campaigns, route inquiries to your sales team and manage every chat from one platform.
+        <motion.p {...fadeUp(0.36)} className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4b6358] sm:text-xl">
+          Reply to every buyer in seconds, run launch campaigns to thousands and hand hot leads to your sales team,
+          all on the official WhatsApp Business API.
         </motion.p>
 
-        <motion.div {...fadeUp(0.5)} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-          <button onClick={onBookDemo} className="auto-btn-primary inline-flex items-center gap-2">
+        <motion.div {...fadeUp(0.46)} className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <button onClick={onBookDemo} className="auto-btn-primary inline-flex w-full items-center justify-center gap-2 sm:w-auto">
             <CalendarCheck className="h-4 w-4" />
             Book Free Demo
           </button>
-          <a href="#anatomy" className="auto-btn-ghost group inline-flex items-center gap-2">
+          <a href="#anatomy" className="auto-btn-ghost inline-flex w-full items-center justify-center gap-2 sm:w-auto">
             See how it works
-            <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+            <ArrowDown className="h-4 w-4" />
           </a>
         </motion.div>
 
-        <motion.div {...fadeUp(0.62)} className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-[#4b6358]">
-          {['Meta Tech Provider', 'Official WhatsApp Business API', 'Made in India'].map((b) => (
-            <span key={b} className="inline-flex items-center gap-1.5">
-              <BadgeCheck className="h-4 w-4 text-[#128c7e]" /> {b}
-            </span>
+        <motion.ul
+          {...fadeUp(0.56)}
+          className="mx-auto mt-8 grid max-w-3xl gap-2.5 text-left text-[14.5px] sm:grid-cols-2 sm:gap-x-8 lg:flex lg:flex-wrap lg:justify-center lg:gap-x-6"
+        >
+          {['AI replies to leads 24×7', 'Team inbox & chat transfer', 'Bulk campaigns, live reports', 'Leads synced to Google Sheets'].map((t) => (
+            <li key={t} className="flex items-center gap-2 font-medium text-[#06231a]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#25d366]">
+                <Check className="h-3 w-3 text-white" strokeWidth={3} />
+              </span>
+              {t}
+            </li>
           ))}
-        </motion.div>
-      </motion.div>
+        </motion.ul>
+
+        <motion.a
+          {...fadeUp(0.66)}
+          href="#testimonials"
+          className="mt-8 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-emerald-100 bg-white/80 px-4 py-2 text-[13px] text-[#4b6358] shadow-sm backdrop-blur transition hover:border-[#25d366]/50"
+        >
+          <span className="flex -space-x-2">
+            {['B', 'T', 'J', 'R'].map((l, i) => (
+              <span
+                key={l}
+                className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[11px] font-bold text-white"
+                style={{ background: ['#25d366', '#128c7e', '#075e54', '#0e7a6c'][i] }}
+              >
+                {l}
+              </span>
+            ))}
+          </span>
+          <span className="flex items-center gap-0.5 text-[#ffb400]">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} className="h-3.5 w-3.5 fill-current" />
+            ))}
+          </span>
+          <span>
+            Loved by dealers like <b className="text-[#06231a]">Berkeley Motors</b> &amp;{' '}
+            <b className="text-[#06231a]">Jawa Ambala</b>
+          </span>
+        </motion.a>
+      </div>
 
       {/* ── Device ── */}
       <div className="relative mx-auto mt-16 max-w-6xl px-4 sm:px-8" style={{ perspective: 1600 }}>

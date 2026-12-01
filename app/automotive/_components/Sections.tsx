@@ -4,16 +4,21 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import {
   ArrowRight,
+  ArrowRightLeft,
+  BarChart3,
   Bell,
   Bot,
   CalendarCheck,
+  CalendarClock,
   Check,
   ChevronLeft,
   ChevronRight,
   Code2,
+  Contact,
   FileSpreadsheet,
   FileText,
   Headset,
+  Megaphone,
   MessageSquarePlus,
   Send,
   Plus,
@@ -24,11 +29,11 @@ import {
   Tag,
   Users,
   Webhook,
+  Workflow,
   Wrench,
   Zap,
 } from 'lucide-react';
 import {
-  comparisonFeatures,
   faqItems,
   highlights,
   plans,
@@ -37,7 +42,7 @@ import {
   WHATSAPP_NUMBER_URL,
   type Highlight,
 } from './data';
-import { Counter, EASE, Eyebrow, H2, Reveal, WhatsAppIcon } from './primitives';
+import { Counter, EASE, Eyebrow, H2, Reveal, WhatsAppIcon, useDirectProgress, useLite } from './primitives';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -59,7 +64,10 @@ export function Highlights() {
   }, []);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: 0.0005 });
+  const springy = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: 0.0005 });
+  const lite = useLite();
+  const direct = useDirectProgress(scrollYProgress);
+  const smooth = lite ? direct : springy;
   const x = useTransform(smooth, [0.05, 0.95], [0, -distance]);
   const bar = useTransform(smooth, [0.05, 0.95], [0, 1]);
 
@@ -711,29 +719,59 @@ export function Pricing({ onBookDemo }: { onBookDemo: () => void }) {
   );
 }
 
-/* ═══════════════ Everything included ═══════════════ */
-export function Included() {
+/* ═══════════════ Every feature, one platform ═══════════════ */
+const ALL_FEATURES = [
+  { icon: ShieldCheck, t: 'Official WhatsApp API', d: 'Direct Meta integration with Embedded Signup.' },
+  { icon: Bot, t: 'AI Chatbot', d: 'Answers FAQs and qualifies leads 24×7.' },
+  { icon: Users, t: 'Shared Team Inbox', d: 'Many agents on one WhatsApp number.' },
+  { icon: ArrowRightLeft, t: 'Chat Transfer', d: 'Hand any chat to the right teammate.' },
+  { icon: Contact, t: 'Lead Management', d: 'Tags, assignment and lead routing.' },
+  { icon: Megaphone, t: 'Bulk Campaigns', d: 'Images, videos, PDFs and buttons.' },
+  { icon: CalendarClock, t: 'Campaign Scheduling', d: 'Send at the right time, automatically.' },
+  { icon: Workflow, t: 'Automation Flows', d: 'Keyword triggers, replies and follow-ups.' },
+  { icon: FileText, t: 'Template Management', d: 'Create Meta-approved templates easily.' },
+  { icon: FileSpreadsheet, t: 'Google Sheets', d: 'Log leads and run campaigns from live sheets.' },
+  { icon: Webhook, t: 'Webhooks & REST APIs', d: 'Connect your CRM, website and tools.' },
+  { icon: BarChart3, t: 'Analytics & Reports', d: 'Delivered, read and reply rates, exportable.' },
+];
+
+export function Included({ onBookDemo }: { onBookDemo: () => void }) {
   return (
-    <section id="why-choose" className="bg-white px-5 py-28 md:py-36">
-      <div className="mx-auto max-w-6xl">
+    <section id="all-features" className="relative overflow-hidden bg-white px-5 py-28 md:py-36">
+      <div className="auto-dots pointer-events-none absolute inset-0 opacity-40" />
+      <div className="relative mx-auto max-w-6xl">
         <Reveal className="text-center">
-          <Eyebrow>Comparison</Eyebrow>
+          <Eyebrow>Everything included</Eyebrow>
           <h2 className={H2}>
-            Why businesses <span className="auto-gradient-text">choose AllChat.</span>
+            12 tools. <span className="auto-gradient-text">One WhatsApp platform.</span>
           </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-[17px] text-[#4b6358] sm:text-xl">
+            Stop juggling apps. Everything your sales and service teams need to win on WhatsApp lives in AllChat.
+          </p>
         </Reveal>
-        <div className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {comparisonFeatures.map((f, i) => (
-            <Reveal key={f} delay={(i % 4) * 0.06}>
-              <div className="flex h-full flex-col items-center rounded-2xl border border-emerald-100 bg-[#f8fefb] p-6 text-center transition hover:-translate-y-1 hover:border-[#25d366]/50 hover:shadow-[0_20px_40px_-24px_rgba(7,94,84,0.45)]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#25d366] to-[#128c7e] shadow-lg shadow-emerald-500/30">
-                  <Check className="h-5 w-5 text-white" />
+        <div className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          {ALL_FEATURES.map(({ icon: I, t, d }, i) => (
+            <Reveal key={t} delay={(i % 4) * 0.05} y={24}>
+              <div className="group flex h-full items-start gap-3.5 rounded-2xl border border-emerald-100 bg-[#f8fefb] p-4 transition duration-300 hover:-translate-y-1 hover:border-[#25d366]/50 hover:bg-white hover:shadow-[0_20px_40px_-24px_rgba(7,94,84,0.45)] sm:p-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#25d366] to-[#128c7e] shadow-lg shadow-emerald-500/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+                  <I className="h-5 w-5 text-white" />
                 </span>
-                <span className="mt-4 text-[15px] font-semibold">{f}</span>
+                <span>
+                  <span className="block text-[15.5px] font-bold text-[#06231a]">{t}</span>
+                  <span className="mt-0.5 block text-[13.5px] leading-snug text-[#4b6358]">{d}</span>
+                </span>
               </div>
             </Reveal>
           ))}
         </div>
+        <Reveal className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button onClick={onBookDemo} className="auto-btn-primary inline-flex items-center gap-2">
+            <CalendarCheck className="h-4 w-4" /> Book Free Demo
+          </button>
+          <a href="#pricing" className="auto-btn-ghost inline-flex items-center gap-2">
+            See plans <ArrowRight className="h-4 w-4" />
+          </a>
+        </Reveal>
       </div>
     </section>
   );
