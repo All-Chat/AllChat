@@ -202,18 +202,9 @@ export default function CreateBlogPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    const now = new Date()
-    const hours = String(now.getHours()).padStart(2, '0')
-    const minutes = String(now.getMinutes()).padStart(2, '0')
-    
-    const minuteNum = now.getMinutes()
-    const validPasswords = [
-      `${hours}${String(minuteNum).padStart(2, '0')}`,
-      `${hours}${String(minuteNum > 0 ? minuteNum - 1 : 59).padStart(2, '0')}`,
-      `${hours}${String(minuteNum < 59 ? minuteNum + 1 : 0).padStart(2, '0')}`,
-    ]
+    const ADMIN_PASSWORD = 'AllChat@01'
 
-    if (validPasswords.includes(loginPassword)) {
+    if (loginPassword === ADMIN_PASSWORD) {
       setIsAuthenticated(true)
       setLoginError('')
       setLoginPassword('')
