@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -26,7 +26,7 @@ import {
   Users,
   Webhook,
 } from "lucide-react";
-import { EASE, Eyebrow, Marquee, Parallax, Reveal, SectionHead, SpotCard, Stagger } from "@/components/site/motion";
+import { EASE, Eyebrow, Fit, Marquee, Parallax, Reveal, SectionHead, SpotCard, Stagger } from "@/components/site/motion";
 import { CTABand, PageHero } from "@/components/site/ui";
 import {
   AIAgentMock,
@@ -176,6 +176,16 @@ const INTEGRATIONS = [
 
 function SubNav() {
   const [active, setActive] = useState(BLOCKS[0].id);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Keep the active tab visible inside the bar on small screens (scrolls the bar only, not the page).
+  useEffect(() => {
+    const bar = barRef.current;
+    const pill = bar?.querySelector<HTMLElement>(`[data-tab="${active}"]`);
+    if (!bar || !pill) return;
+    const target = pill.offsetLeft - bar.clientWidth / 2 + pill.offsetWidth / 2;
+    bar.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+  }, [active]);
   useEffect(() => {
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
@@ -188,10 +198,10 @@ function SubNav() {
     return () => io.disconnect();
   }, []);
   return (
-    <div className="sticky top-[84px] z-30 flex justify-center px-3">
-      <div className="s-noscrollbar flex max-w-full gap-1 overflow-x-auto rounded-full border border-white bg-white/80 p-1.5 shadow-[0_10px_30px_-15px_rgba(7,94,84,0.35)] backdrop-blur-xl">
+    <div className="sticky top-[76px] z-30 flex justify-center px-3 sm:top-[84px]">
+      <div ref={barRef} className="s-noscrollbar flex max-w-full gap-1 overflow-x-auto rounded-full border border-white bg-white/80 p-1.5 shadow-[0_10px_30px_-15px_rgba(7,94,84,0.35)] backdrop-blur-xl">
         {BLOCKS.map((b) => (
-          <a key={b.id} href={`#${b.id}`} className="relative shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold">
+          <a key={b.id} data-tab={b.id} href={`#${b.id}`} className="relative shrink-0 rounded-full px-3.5 py-2 text-[13px] font-semibold sm:px-4">
             {active === b.id && (
               <motion.span layoutId="feat-pill" className="absolute inset-0 rounded-full bg-[#06231a]" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
             )}
@@ -207,8 +217,8 @@ function FeatureBlock({ b, i }: { b: Block; i: number }) {
   const flip = i % 2 === 1;
   return (
     <section id={b.id} className="scroll-mt-40 px-5 py-24 lg:py-32">
-      <div className={`mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2 lg:gap-20`}>
-        <div className={flip ? "lg:order-2" : ""}>
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className={`min-w-0 ${flip ? "lg:order-2" : ""}`}>
           <Reveal>
             <div className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-[#128c7e]">
               {String(i + 1).padStart(2, "0")} · {b.eyebrow}
@@ -231,11 +241,13 @@ function FeatureBlock({ b, i }: { b: Block; i: number }) {
             </Link>
           </Reveal>
         </div>
-        <div className={`relative flex justify-center ${flip ? "lg:order-1" : ""}`}>
+        <div className={`relative flex min-w-0 justify-center ${flip ? "lg:order-1" : ""}`}>
           <div aria-hidden className="absolute inset-10 rounded-full bg-[#25d366]/20 blur-[90px]" />
-          <Parallax speed={0.35} className="relative">
+          <Parallax speed={0.35} className="relative w-full">
             <motion.div initial={{ opacity: 0, scale: 0.92, rotate: flip ? -3 : 3 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true, margin: "-10%" }} transition={{ duration: 1.1, ease: EASE }}>
-              <b.Visual />
+              <Fit>
+                <b.Visual />
+              </Fit>
             </motion.div>
           </Parallax>
         </div>
@@ -267,7 +279,7 @@ export default function FeaturesPage() {
       ))}
 
       {/* All features grid */}
-      <section className="bg-white px-5 py-28">
+      <section className="bg-white px-5 py-20 sm:py-28">
         <SectionHead eyebrow="At a glance" title={<>Twenty tools. <span className="s-grad">One login.</span></>} sub="Hover any card to see it light up." />
         <Stagger className="mx-auto mt-16 grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4" gap={0.03}>
           {GRID.map((g) => (
@@ -283,10 +295,10 @@ export default function FeaturesPage() {
       </section>
 
       {/* Integrations & API */}
-      <section className="s-dark relative overflow-hidden px-5 py-28">
+      <section className="s-dark relative overflow-hidden px-5 py-20 sm:py-28">
         <div className="s-grid-dark s-mask-fade pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
-          <Reveal>
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-2">
+          <Reveal className="min-w-0">
             <Eyebrow dark>Integrations & API</Eyebrow>
             <h2 className="s-display text-3xl text-white sm:text-4xl lg:text-[44px]">
               Plug AllChat into <span className="s-grad-light">everything.</span>
@@ -305,8 +317,10 @@ export default function FeaturesPage() {
               API documentation <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </Reveal>
-          <Reveal delay={0.15} className="flex justify-center">
-            <ApiMock />
+          <Reveal delay={0.15} className="min-w-0">
+            <Fit>
+              <ApiMock />
+            </Fit>
           </Reveal>
         </div>
         <div className="relative mt-20 space-y-4">

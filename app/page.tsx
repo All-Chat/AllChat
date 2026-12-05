@@ -78,12 +78,13 @@ function Hero() {
         <Reveal>
           <Link href="/docs" className="group inline-flex">
             <Eyebrow>
-              New: AI Agent, Drip Campaigns, WhatsApp Shop & REST API
+              <span className="sm:hidden">New: AI Agent, Drips & WhatsApp Shop</span>
+              <span className="hidden sm:inline">New: AI Agent, Drip Campaigns, WhatsApp Shop & REST API</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
             </Eyebrow>
           </Link>
         </Reveal>
-        <h1 className="s-display text-[38px] text-[#06231a] sm:text-5xl lg:text-[64px]">
+        <h1 className="s-display text-[32px] leading-[1.15] text-[#06231a] min-[400px]:text-[36px] sm:text-5xl lg:text-[64px]">
           <LineReveal lines={["Every conversation.", <span key="g" className="text-[#128c7e]">One WhatsApp platform.</span>]} />
         </h1>
         <Reveal delay={0.3}>
@@ -92,14 +93,14 @@ function Hero() {
           </p>
         </Reveal>
         <Reveal delay={0.4}>
-          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Magnetic>
-              <Link href="/contact" className="s-btn s-btn-primary group">
+          <div className="mx-auto mt-10 flex max-w-sm flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
+            <Magnetic className="w-full sm:w-auto">
+              <Link href="/contact" className="s-btn s-btn-primary group w-full sm:w-auto">
                 Start free <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </Magnetic>
-            <Magnetic>
-              <Link href="/features" className="s-btn s-btn-ghost">
+            <Magnetic className="w-full sm:w-auto">
+              <Link href="/features" className="s-btn s-btn-ghost w-full sm:w-auto">
                 Explore features
               </Link>
             </Magnetic>
@@ -168,7 +169,7 @@ function Ticker() {
 /* ---------------- Statement ---------------- */
 function Statement() {
   return (
-    <section className="s-dark relative overflow-hidden px-5 py-32 sm:py-44">
+    <section className="s-dark relative overflow-hidden px-5 py-24 sm:py-44">
       <div className="s-grid-dark s-mask-fade pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-5xl">
         <Eyebrow dark>Why AllChat</Eyebrow>
@@ -282,7 +283,10 @@ function MoreFeatures() {
               Built in. <span className="s-grad">Not bolted on.</span>
             </h2>
           </div>
-          <p className="max-w-sm text-[17px] text-[#4b6358]">Keep scrolling to see the rest of the toolkit included with AllChat.</p>
+          <p className="max-w-sm text-[17px] text-[#4b6358]">
+            <span className="lg:hidden">Swipe to see the rest of the toolkit included with AllChat.</span>
+            <span className="hidden lg:inline">Keep scrolling to see the rest of the toolkit included with AllChat.</span>
+          </p>
         </div>
       }
     >
@@ -313,14 +317,14 @@ function Numbers() {
     { n: 2, s: "", l: "AI agent languages" },
   ];
   return (
-    <section className="bg-white px-5 py-28">
-      <div className="mx-auto grid max-w-7xl gap-px overflow-hidden rounded-[32px] border border-black/5 bg-black/5 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="bg-white px-5 py-20 sm:py-28">
+      <div className="mx-auto grid max-w-7xl gap-px overflow-hidden rounded-[28px] border border-black/5 bg-black/5 grid-cols-2 lg:grid-cols-4">
         {stats.map((s, i) => (
-          <Reveal key={s.l} delay={i * 0.08} className="group bg-white p-10 transition-colors duration-500 hover:bg-[#f3fcf6]">
-            <div className="s-display text-5xl text-[#06231a]">
+          <Reveal key={s.l} delay={i * 0.08} className="group bg-white p-6 transition-colors sm:p-10 duration-500 hover:bg-[#f3fcf6]">
+            <div className="s-display text-4xl text-[#06231a] sm:text-5xl">
               <Counter to={s.n} suffix={s.s} />
             </div>
-            <div className="mt-3 text-[15px] font-medium text-[#4b6358]">{s.l}</div>
+            <div className="mt-2 text-[13.5px] font-medium text-[#4b6358] sm:mt-3 sm:text-[15px]">{s.l}</div>
           </Reveal>
         ))}
       </div>
@@ -331,13 +335,13 @@ function Numbers() {
 /* ---------------- Bento ---------------- */
 function Bento() {
   return (
-    <section className="bg-[#fbfbf8] px-5 py-28">
+    <section className="bg-[#fbfbf8] px-5 py-20 sm:py-28">
       <SectionHead eyebrow="Built for trust" title={<>Secure by design. <span className="s-grad">Simple by default.</span></>} />
       <div className="mx-auto mt-16 grid max-w-7xl gap-5 md:grid-cols-6">
         <Reveal className="md:col-span-4">
           <SpotCard className="s-card s-card-hover h-full p-8 sm:p-10">
             <ShieldCheck className="h-10 w-10 text-[#25d366]" />
-            <h3 className="mt-6 text-3xl font-bold text-[#06231a]">Connect with Meta Embedded Signup</h3>
+            <h3 className="mt-6 text-2xl font-bold text-[#06231a] sm:text-3xl">Connect with Meta Embedded Signup</h3>
             <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-[#4b6358]">
               Link your own WhatsApp Business Account through Meta&apos;s official flow. You never share passwords, and your number, templates and data stay yours.
             </p>
@@ -396,7 +400,7 @@ function HowItWorks() {
     ["Launch & automate", "Send campaigns, start drips, switch on workflows and the AI Agent."],
   ];
   return (
-    <section className="bg-white px-5 py-28">
+    <section className="bg-white px-5 py-20 sm:py-28">
       <SectionHead eyebrow="How it works" title={<>Live in <span className="s-grad">five steps.</span></>} />
       <div ref={ref} className="relative mx-auto mt-16 max-w-3xl">
         <div className="absolute bottom-6 left-[27px] top-6 w-[2px] bg-black/5" />
@@ -434,7 +438,7 @@ function Industries() {
     { l: "Manufacturing", e: "🏭" },
   ];
   return (
-    <section className="s-mesh overflow-hidden px-5 py-28">
+    <section className="s-mesh overflow-hidden px-5 py-20 sm:py-28">
       <SectionHead eyebrow="Industries" title={<>Made for businesses <span className="s-grad">that talk to customers.</span></>} />
       <div className="mt-14 space-y-4">
         <Marquee duration={45}>
@@ -484,7 +488,7 @@ export default function HomePage() {
       <Bento />
       <HowItWorks />
       <Industries />
-      <section className="bg-white px-5 py-28">
+      <section className="bg-white px-5 py-20 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.4fr]">
           <SectionHead align="left" eyebrow="FAQ" title={<>Questions, <span className="s-grad">answered.</span></>} sub={<>Still curious? Read the <Link href="/docs" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">documentation</Link> or <Link href="/contact" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">talk to us</Link>.</>} />
           <Reveal delay={0.1}>

@@ -175,7 +175,7 @@ export function PageHero({
         <Reveal>
           <Eyebrow>{eyebrow}</Eyebrow>
         </Reveal>
-        <h1 className="s-display text-[36px] text-[#06231a] sm:text-5xl lg:text-[58px]">
+        <h1 className="s-display text-[32px] leading-[1.15] text-[#06231a] min-[400px]:text-[36px] sm:text-5xl lg:text-[58px]">
           <LineReveal lines={lines} />
         </h1>
         {sub && (
@@ -191,14 +191,14 @@ export function PageHero({
 
 export function CTAButtons({ dark = false, primary = "Start free", secondary = "Book a demo" }: { dark?: boolean; primary?: string; secondary?: string }) {
   return (
-    <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-      <Magnetic>
-        <Link href="/contact" className={`s-btn ${dark ? "s-btn-white" : "s-btn-primary"} group`}>
+    <div className="mx-auto mt-10 flex max-w-sm flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
+      <Magnetic className="w-full sm:w-auto">
+        <Link href="/contact" className={`s-btn ${dark ? "s-btn-white" : "s-btn-primary"} group w-full sm:w-auto`}>
           {primary} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
       </Magnetic>
-      <Magnetic>
-        <Link href="/contact" className={`s-btn ${dark ? "s-btn-outline-white" : "s-btn-ghost"}`}>
+      <Magnetic className="w-full sm:w-auto">
+        <Link href="/contact" className={`s-btn ${dark ? "s-btn-outline-white" : "s-btn-ghost"} w-full sm:w-auto`}>
           {secondary}
         </Link>
       </Magnetic>
@@ -209,7 +209,7 @@ export function CTAButtons({ dark = false, primary = "Start free", secondary = "
 /** Dark rounded call-to-action band used at the bottom of pages. */
 export function CTABand({ title, sub }: { title: ReactNode[]; sub?: string }) {
   return (
-    <section className="px-4 py-24 sm:px-6">
+    <section className="px-4 py-16 sm:py-24 sm:px-6">
       <Reveal>
         <div className="s-dark s-shine-border relative mx-auto max-w-6xl overflow-hidden rounded-[40px] px-6 py-20 text-center sm:px-12 sm:py-28">
           <div className="s-grid-dark s-mask-fade pointer-events-none absolute inset-0" />

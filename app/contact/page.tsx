@@ -56,7 +56,7 @@ export default function ContactPage() {
         sub="Product questions, a demo, technical help or a partnership idea: our team is here to help."
       />
 
-      <section className="px-5 pb-28">
+      <section className="px-5 pb-20 sm:pb-28">
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1fr_1.35fr]">
           <div className="flex flex-col gap-6">
             <Reveal>
@@ -182,7 +182,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="px-5 pb-28">
+      <section className="px-5 pb-20 sm:pb-28">
         <Reveal>
           <a
             href="https://app.allchat.in/"

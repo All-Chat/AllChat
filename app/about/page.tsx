@@ -40,7 +40,7 @@ export default function AboutPage() {
         sub="AllChat is a modern business communication platform developed and operated by The Real Leads. We help businesses manage conversations, automate workflows and collaborate as a team on the WhatsApp Business Platform."
       />
 
-      <section className="s-dark relative overflow-hidden px-5 py-32 sm:py-40">
+      <section className="s-dark relative overflow-hidden px-5 py-24 sm:py-40">
         <div className="s-grid-dark s-mask-fade pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-5xl">
           <Eyebrow dark>Our story</Eyebrow>
@@ -51,7 +51,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="px-5 py-28">
+      <section className="px-5 py-20 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
           <Reveal>
             <SpotCard tilt className="s-card s-card-hover h-full p-10">
@@ -78,7 +78,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-white px-5 py-28">
+      <section className="bg-white px-5 py-20 sm:py-28">
         <SectionHead eyebrow="What we do" title={<>A complete <span className="s-grad">communication suite.</span></>} sub="AllChat helps organisations:" />
         <Stagger className="mx-auto mt-16 grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4" gap={0.05}>
           {WHAT_WE_DO.map((t, i) => (
@@ -90,7 +90,7 @@ export default function AboutPage() {
         </Stagger>
       </section>
 
-      <section className="px-5 py-28">
+      <section className="px-5 py-20 sm:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
           <SectionHead
             align="left"
@@ -117,7 +117,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-white py-28">
+      <section className="bg-white py-20 sm:py-28">
         <div className="px-5">
           <SectionHead eyebrow="Industries" title={<>Built for <span className="s-grad">every business.</span></>} />
         </div>

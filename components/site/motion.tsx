@@ -263,8 +263,10 @@ export function Magnetic({ children, strength = 0.3, className }: { children: Re
 /** Moves children vertically at a different speed than the page. */
 export function Parallax({ children, speed = 0.2, className }: { children: ReactNode; speed?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const lite = useLite();
+  const k = lite ? 0 : speed; // no drift on phones/tablets
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [`${speed * 100}px`, `${-speed * 100}px`]);
+  const y = useTransform(scrollYProgress, [0, 1], [`${k * 100}px`, `${-k * 100}px`]);
   return (
     <motion.div ref={ref} style={{ y }} className={className}>
       {children}
@@ -391,6 +393,7 @@ export function StickyStory({
   dark?: boolean;
 }) {
   const [active, setActive] = useState(0);
+  const lite = useLite();
   const refs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
@@ -407,8 +410,8 @@ export function StickyStory({
   }, []);
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-2 lg:gap-16 lg:px-8">
-      <div className="order-2 lg:order-1">
+    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 lg:grid-cols-2 lg:gap-16 lg:px-8">
+      <div className="order-2 min-w-0 lg:order-1">
         {chapters.map((c, i) => (
           <div
             key={i}
@@ -416,10 +419,10 @@ export function StickyStory({
               refs.current[i] = el;
             }}
             data-idx={i}
-            className="flex min-h-[70vh] flex-col justify-center py-10 lg:min-h-[85vh]"
+            className="flex flex-col justify-center py-12 lg:min-h-[85vh] lg:py-10"
           >
             <motion.div
-              animate={{ opacity: active === i ? 1 : 0.28, x: active === i ? 0 : -6 }}
+              animate={lite ? { opacity: 1, x: 0 } : { opacity: active === i ? 1 : 0.28, x: active === i ? 0 : -6 }}
               transition={{ duration: 0.5, ease: EASE }}
             >
               <div className={`mb-4 text-sm font-bold uppercase tracking-[0.18em] ${dark ? "text-[#25d366]" : "text-[#128c7e]"}`}>
@@ -438,12 +441,12 @@ export function StickyStory({
                 </ul>
               )}
               {/* Visual inline on phones */}
-              <div className="mt-8 lg:hidden">{visual(i)}</div>
+              <Fit className="mt-8 lg:hidden">{visual(i)}</Fit>
             </motion.div>
           </div>
         ))}
       </div>
-      <div className="order-1 hidden lg:order-2 lg:block">
+      <div className="order-1 hidden min-w-0 lg:order-2 lg:block">
         <div className="sticky top-0 flex h-screen items-center justify-center">
           <div className="relative w-full">
             {chapters.map((_, i) => (
@@ -466,6 +469,47 @@ export function StickyStory({
             <div className="invisible">{visual(0)}</div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shows a fixed-size mock-up at its natural size when it fits, and scales it
+ * down proportionally (keeping the layout height right) on narrow screens.
+ */
+export function Fit({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [height, setHeight] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i) return;
+    const update = () => {
+      const natural = Math.max(i.offsetWidth, i.scrollWidth);
+      if (!natural) return;
+      const s = Math.min(1, o.clientWidth / natural);
+      setScale(s);
+      setHeight(i.offsetHeight * s);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(o);
+    ro.observe(i);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={outer} className={`relative w-full min-w-0 ${className}`} style={{ height }}>
+      <div
+        ref={inner}
+        className="absolute left-1/2 top-0 w-max"
+        style={{ transform: `translateX(-50%) scale(${scale})`, transformOrigin: "top center" }}
+      >
+        {children}
       </div>
     </div>
   );
