@@ -227,9 +227,11 @@ export async function POST(request: NextRequest) {
       from: fromEmail,
       to: [toEmail],
       replyTo: email,
-      subject: `New AllChat Demo Request - ${firstName} ${lastName}`.trim(),
+      subject: `[Book Free Demo] New AllChat Demo Request - ${firstName} ${lastName}`.trim(),
       text: [
         'New demo request received from the AllChat website.',
+        '',
+        'Source: Book Free Demo',
         '',
         `First Name: ${firstName}`,
         `Last Name: ${lastName || 'Not provided'}`,

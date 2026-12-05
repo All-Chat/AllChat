@@ -1,476 +1,498 @@
-/* eslint-disable react/no-unescaped-entities */
 "use client";
 
-import { type ReactNode, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef } from "react";
+import Link from "next/link";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
-  MessageCircle,
-  ShieldCheck,
-  Users,
-  Workflow,
-  LayoutTemplate,
-  ListChecks,
-  BarChart3,
-  CheckCircle2,
-  ChevronDown,
-  Phone,
-  Video,
-  Send,
-  Bot,
   ArrowRight,
-  Rocket,
-  MessagesSquare,
-  Zap,
-  Network,
+  BarChart3,
+  ClipboardList,
+  Code2,
+  FileSpreadsheet,
+  Inbox,
+  KeyRound,
+  Kanban,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  Tags,
+  UserMinus,
+  Users,
+  Webhook,
 } from "lucide-react";
+import {
+  Counter,
+  EASE,
+  Eyebrow,
+  HorizontalScroll,
+  LineReveal,
+  Magnetic,
+  Marquee,
+  Reveal,
+  SectionHead,
+  SpotCard,
+  StickyStory,
+  WordReveal,
+  useLite,
+} from "@/components/site/motion";
+import { CTABand, FAQList } from "@/components/site/ui";
+import {
+  AIAgentMock,
+  AppointmentMock,
+  CampaignMock,
+  DashboardMock,
+  DripMock,
+  InboxMock,
+  ShopMock,
+  WorkflowMock,
+} from "@/components/site/mockups";
 
-// --- TypeScript Interfaces & Reusable Components ---
-
-type FadeInProps = {
-  children: ReactNode;
-  delay?: number;
-  className?: string;
-};
-
-// Standard Fade In Up Animation
-const FadeIn: React.FC<FadeInProps> = ({ children, delay = 0, className = "" }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-50px" }}
-    transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
-    className={className}
-  >
-    {children}
-  </motion.div>
-);
-
-// Premium Slide-Up Text Reveal Animation
-const AnimatedText: React.FC<FadeInProps> = ({ children, delay = 0, className = "" }) => (
-  <span className="block overflow-hidden pb-2">
-    <motion.span
-      initial={{ y: "100%", opacity: 0 }}
-      whileInView={{ y: 0, opacity: 1 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`inline-block ${className}`}
-    >
-      {children}
-    </motion.span>
-  </span>
-);
-
-// Glowing Floating Background Icons for Hero
-const FloatingBackground = () => {
-  const icons = [
-    { Icon: MessageCircle, top: "15%", left: "10%", size: 50, duration: 7, delay: 0, color: "#25D366" },
-    { Icon: Phone, top: "25%", left: "85%", size: 35, duration: 9, delay: 1, color: "#075E54" },
-    { Icon: Video, top: "65%", left: "15%", size: 40, duration: 8, delay: 0.5, color: "#25D366" },
-    { Icon: Send, top: "75%", left: "80%", size: 35, duration: 10, delay: 1.5, color: "#075E54" },
-    { Icon: Bot, top: "45%", left: "90%", size: 45, duration: 8.5, delay: 0.2, color: "#25D366" },
-    { Icon: Users, top: "55%", left: "5%", size: 40, duration: 9.5, delay: 1.2, color: "#075E54" },
-    { Icon: Rocket, top: "10%", left: "70%", size: 45, duration: 11, delay: 0.8, color: "#075E54" },
-    { Icon: Zap, top: "80%", left: "45%", size: 30, duration: 7.5, delay: 0.4, color: "#25D366" },
-  ];
+/* ---------------- Hero with scroll-tilt dashboard ---------------- */
+function Hero() {
+  const ref = useRef<HTMLDivElement>(null);
+  const lite = useLite();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const rotateX = useTransform(scrollYProgress, [0, 0.5], [lite ? 0 : 28, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.5], [lite ? 1 : 0.86, 1]);
+  const y = useTransform(scrollYProgress, [0, 0.5], [0, -40]);
+  const textY = useTransform(scrollYProgress, [0, 0.4], [0, -80]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.35], [1, 0]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-      {icons.map((item, index) => {
-        const { Icon, top, left, size, duration, delay, color } = item;
-        return (
-          <motion.div
-            key={`hero-float-${index}`}
-            className="absolute"
-            style={{ top, left, filter: `blur(1px)` }}
-            animate={{
-              y: [0, -25, 0],
-              x: [0, 15, 0],
-              rotate: [0, 15, 0],
-              opacity: [0.15, 0.35, 0.15] 
-            }}
-            transition={{
-              duration,
-              delay,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          >
-            <Icon size={size} style={{ color: color }} />
+    <section ref={ref} className="s-mesh relative overflow-hidden pb-24 pt-36 sm:pt-44">
+      <div className="s-grid s-mask-fade pointer-events-none absolute inset-0" />
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -left-40 top-0 h-[520px] w-[520px] rounded-full bg-[#25d366]/25 blur-[120px]"
+        animate={{ x: [0, 80, 0], y: [0, 50, 0] }}
+        transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -right-40 top-32 h-[460px] w-[460px] rounded-full bg-[#128c7e]/25 blur-[120px]"
+        animate={{ x: [0, -70, 0], y: [0, -40, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      <motion.div style={{ y: textY, opacity: textOpacity }} className="relative mx-auto max-w-5xl px-5 text-center">
+        <Reveal>
+          <Link href="/docs" className="group inline-flex">
+            <Eyebrow>
+              New: AI Agent, Drip Campaigns, WhatsApp Shop & REST API
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+            </Eyebrow>
+          </Link>
+        </Reveal>
+        <h1 className="s-display text-[38px] text-[#06231a] sm:text-5xl lg:text-[64px]">
+          <LineReveal lines={["Every conversation.", <span key="g" className="text-[#128c7e]">One WhatsApp platform.</span>]} />
+        </h1>
+        <Reveal delay={0.3}>
+          <p className="mx-auto mt-7 max-w-2xl text-[17px] leading-relaxed text-[#4b6358] sm:text-xl">
+            Live chat, campaigns, drip sequences, AI agents, chatbots, a WhatsApp shop and appointment booking. AllChat runs your whole customer journey on the official WhatsApp Business Platform.
+          </p>
+        </Reveal>
+        <Reveal delay={0.4}>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Magnetic>
+              <Link href="/contact" className="s-btn s-btn-primary group">
+                Start free <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </Magnetic>
+            <Magnetic>
+              <Link href="/features" className="s-btn s-btn-ghost">
+                Explore features
+              </Link>
+            </Magnetic>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-[#4b6358]">
+            {["Official Meta Cloud API", "Embedded Signup in minutes", "No credentials shared"].map((t) => (
+              <span key={t} className="flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-[#25d366]" /> {t}
+              </span>
+            ))}
+          </div>
+        </Reveal>
+      </motion.div>
+
+      <div className="relative mx-auto mt-16 max-w-6xl px-4 [perspective:1400px] sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 80 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.2, delay: 0.5, ease: EASE }}
+        >
+          <motion.div style={{ rotateX, scale, y, transformOrigin: "center top" }}>
+            <DashboardMock />
           </motion.div>
-        );
-      })}
-    </div>
+        </motion.div>
+        <div aria-hidden className="pointer-events-none absolute inset-x-10 -bottom-10 h-40 rounded-full bg-[#25d366]/25 blur-[80px]" />
+      </div>
+    </section>
   );
-};
+}
 
-// FAQ Accordion Item
-const FAQItem = ({ question, answer, isOpen, onToggle }: {
-  question: string;
-  answer: string;
-  isOpen: boolean;
-  onToggle: () => void;
-}) => {
+/* ---------------- Ticker ---------------- */
+const TICKER = [
+  "Live Chat",
+  "Team Inbox",
+  "Template Builder",
+  "Bulk Campaigns",
+  "Drip Campaigns",
+  "Workflow Builder",
+  "AI Agent",
+  "WhatsApp Shop",
+  "Razorpay Payments",
+  "Lead Pipeline",
+  "Appointments",
+  "Forms",
+  "Google Sheets Sync",
+  "REST API",
+  "Webhooks",
+  "Zapier · Make · Pabbly · n8n",
+];
+
+function Ticker() {
   return (
-    <div className={`bg-white/80 backdrop-blur-md rounded-[1.5rem] mb-5 overflow-hidden border ${isOpen ? 'border-[#25D366]/30 shadow-[0_8px_30px_rgb(0,0,0,0.04)]' : 'border-black/5 shadow-[0_2px_10px_rgb(0,0,0,0.02)]'} transition-all duration-300`}>
-      <button
-        className="flex w-full items-center justify-between p-6 text-left group"
-        onClick={onToggle}
-      >
-        <h4 className={`text-lg font-medium transition-colors ${isOpen ? 'text-[#075E54]' : 'text-gray-700 group-hover:text-[#075E54]'}`}>
-          {question}
-        </h4>
-        <div className={`ml-4 flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? 'bg-[#25D366] rotate-180' : 'bg-gray-100'}`}>
-          <ChevronDown className={`h-5 w-5 transition-colors ${isOpen ? 'text-white' : 'text-gray-500'}`} />
-        </div>
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <p className="px-6 pb-6 text-gray-500 leading-relaxed">{answer}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <section className="border-y border-black/5 bg-white py-7">
+      <Marquee duration={50}>
+        {TICKER.map((t) => (
+          <span key={t} className="flex items-center gap-4 whitespace-nowrap text-lg font-semibold text-[#06231a]/70">
+            {t}
+            <Sparkles className="h-4 w-4 text-[#25d366]" />
+          </span>
+        ))}
+      </Marquee>
+    </section>
   );
-};
+}
 
-export default function HomePage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const features = [
-    { icon: ShieldCheck, title: "Secure Account Connection", desc: "Connect your WhatsApp Business Account using Meta Embedded Signup without sharing sensitive credentials." },
-    { icon: Users, title: "Shared Team Inbox", desc: "Allow multiple team members to manage conversations from one centralized workspace." },
-    { icon: Workflow, title: "Workflow Automation", desc: "Create automated responses, lead routing, follow-ups, and customer journeys." },
-    { icon: LayoutTemplate, title: "Message Templates", desc: "Create and manage Meta-approved message templates for business communication." },
-    { icon: ListChecks, title: "Conversation Management", desc: "Assign chats, add internal notes, organize conversations, and improve team collaboration." },
-    { icon: BarChart3, title: "Reporting & Analytics", desc: "Track response time, conversation volume, and team productivity." },
-  ];
-
-  const steps = [
-    "Sign up for AllChat.",
-    "Connect your Meta Business Account.",
-    "Link your WhatsApp Business Account using Meta Embedded Signup.",
-    "Invite your team members.",
-    "Start managing customer conversations.",
-  ];
-
-  const industries = [
-    { label: "Automotive", href: "/automotive" },
-    { label: "Retail", href: "#" },
-    { label: "Healthcare", href: "#" },
-    { label: "Education", href: "#" },
-    { label: "Real Estate", href: "#" },
-    { label: "Logistics", href: "#" },
-    { label: "E-commerce", href: "#" },
-    { label: "Professional Services", href: "#" },
-    { label: "And Many more", href: "#" },
-  ];
-
-  const benefits = ["Easy onboarding", "Shared inbox", "Automation", "Team collaboration", "Reporting", "Secure infrastructure", "Scalable platform"];
-
-  const faqs = [
-    { q: "What is AllChat?", a: "AllChat is a customer communication platform developed by The Real Leads." },
-    { q: "How do I connect WhatsApp?", a: "Businesses connect their own WhatsApp Business Accounts using Meta Embedded Signup." },
-    { q: "Can multiple team members use one account?", a: "Yes, AllChat provides a shared team inbox where multiple members can manage conversations simultaneously." },
-    { q: "Does AllChat store customer conversations?", a: "Customer information is processed only as required to provide platform functionality and according to our Privacy Policy and applicable platform requirements." },
-  ];
-
+/* ---------------- Statement ---------------- */
+function Statement() {
   return (
-    <div className="min-h-screen font-sans text-gray-800 overflow-x-hidden selection:bg-[#25D366]/20">
-      
-      {/* Hero Section */}
-      <section className="relative pt-40 md:pt-44 pb-20 md:pb-24 overflow-hidden bg-gradient-to-b from-[#f0fdf4] to-[#ffffff]">
-        <FloatingBackground />
-        
-        <div className="absolute top-20 right-[5%] opacity-[0.08] pointer-events-none">
-          <MessagesSquare size={280} className="text-[#075E54]" />
-        </div>
-        <div className="absolute bottom-10 left-[2%] opacity-[0.08] pointer-events-none">
-          <Rocket size={180} className="text-[#075E54] -rotate-45" />
-        </div>
+    <section className="s-dark relative overflow-hidden px-5 py-32 sm:py-44">
+      <div className="s-grid-dark s-mask-fade pointer-events-none absolute inset-0" />
+      <div className="relative mx-auto max-w-5xl">
+        <Eyebrow dark>Why AllChat</Eyebrow>
+        <WordReveal
+          className="s-display text-2xl leading-[1.4] text-white sm:text-4xl lg:text-[42px]"
+          dim={0.14}
+          text="Your customers already live on WhatsApp. AllChat gives your whole team one place to answer them, sell to them, remind them and grow with them, automatically."
+        />
+      </div>
+    </section>
+  );
+}
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center z-10">
-          <FadeIn>
-            <span className="inline-flex items-center bg-white/80 backdrop-blur-md text-[#075E54] px-4 py-2 rounded-full text-xs sm:text-sm font-medium mb-6 md:mb-8 border border-[#25D366]/20 shadow-[0_4px_15px_rgb(0,0,0,0.03)]">
-              <span className="h-2 w-2 bg-[#25D366] rounded-full mr-2 animate-pulse"></span>
-              Trusted Business Communication Platform
-            </span>
-          </FadeIn>
+/* ---------------- Sticky product story ---------------- */
+const CHAPTERS = [
+  {
+    eyebrow: "Live Chat & Team Inbox",
+    title: "One inbox. Your whole team.",
+    body: "Every WhatsApp conversation lands in a shared inbox. Assign chats, transfer them between agents, leave internal notes and reply with media or approved templates.",
+    points: ["Auto-assignment", "Chat transfer", "Internal notes", "Full history"],
+  },
+  {
+    eyebrow: "Campaigns",
+    title: "Broadcast to thousands. Track every tick.",
+    body: "Send Meta-approved templates to a tag, an Excel/CSV upload or a pasted list. Schedule, pause, resume and see delivered, read, replied and failed for every number.",
+    points: ["Schedule & pause", "Excel / CSV audiences", "Reply tracking", "Sheet reports"],
+  },
+  {
+    eyebrow: "Drip Campaigns",
+    title: "Follow-ups that never forget.",
+    body: "Build multi-step sequences with delays in minutes, hours or days and a set send time. Enrol contacts by tag or spreadsheet and AllChat sends each step on time.",
+    points: ["Multi-step sequences", "Send-time control", "Enrol by tag or sheet", "Step-level reports"],
+  },
+  {
+    eyebrow: "Workflow Builder",
+    title: "Chatbots, drawn not coded.",
+    body: "Drag messages, buttons, delays, inactivity timers, tags, forms and appointment booking onto a canvas. Trigger on keywords and export or import flows as JSON.",
+    points: ["Keyword triggers", "Buttons & lists", "Inactivity timers", "Import / export"],
+  },
+  {
+    eyebrow: "AI Agent",
+    title: "An AI teammate that never sleeps.",
+    body: "Describe your business once and the AI Agent answers questions, books appointments and hands off to your team when it should. It speaks English and Hindi.",
+    points: ["Trained on your details", "English & Hindi", "Fallback to human", "Books appointments"],
+  },
+  {
+    eyebrow: "WhatsApp Shop",
+    title: "From catalogue to checkout in chat.",
+    body: "Add products, categories and catalogues, sync them to Meta, and take orders on WhatsApp. Collect payment by Razorpay link or COD and update order status in a click.",
+    points: ["Meta catalogue sync", "Razorpay & COD", "Order tracking", "Product messages"],
+  },
+  {
+    eyebrow: "Appointments",
+    title: "Bookings and reminders on autopilot.",
+    body: "Customers pick a date and slot right inside WhatsApp. Block busy days, send reminders before and feedback after, and wish customers on their birthdays.",
+    points: ["Slot booking", "Busy days", "Auto reminders", "Birthday wishes"],
+  },
+];
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-6 md:mb-8 leading-tight tracking-tight">
-            <AnimatedText>Business Communication</AnimatedText> 
-            <AnimatedText delay={0.1}>
-              <span className="bg-gradient-to-r from-[#075E54] to-[#25D366] bg-clip-text text-transparent">Made Simple</span>
-            </AnimatedText>
-          </h1>
+const VISUALS = [InboxMock, CampaignMock, DripMock, WorkflowMock, AIAgentMock, ShopMock, AppointmentMock];
 
-          <FadeIn delay={0.2}>
-            <p className="text-lg md:text-xl text-gray-500 mb-6 max-w-3xl mx-auto font-light">
-              Connect, Collaborate, and Communicate with Confidence.
-            </p>
-            <p className="text-sm md:text-md text-gray-400 mb-10 max-w-2xl mx-auto px-4">
-              AllChat enables businesses to securely connect their WhatsApp Business Accounts using Meta Embedded Signup, manage customer conversations, automate workflows, and collaborate through a shared team inbox.
-            </p>
-          </FadeIn>
-
-          <FadeIn delay={0.3}>
-            <div className="flex flex-col md:flex-row justify-center gap-4 px-4">
-              <a href="/contact" className="block">
-              <button className="group bg-[#25D366] text-white px-8 py-4 rounded-full font-semibold hover:bg-[#1ebe5d] transition-all shadow-[0_10px_30px_-5px_rgba(37,211,102,0.4)] hover:shadow-[0_15px_40px_-5px_rgba(37,211,102,0.5)] hover:-translate-y-1 flex items-center justify-center">
-                Start Free <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition" />
-              </button>
-              </a>
-              <a href="/contact" className="block">
-                <button className="bg-white text-[#075E54] border border-gray-100 px-8 py-4 rounded-full font-semibold  hover:bg-gray-50 transition-all shadow-[0_4px_15px_rgb(0,0,0,0.03)] hover:-translate-y-1">
-                    Schedule a Demo
-                </button>
-              </a>
+function ProductStory() {
+  return (
+    <section className="relative bg-[#fbfbf8] pt-28">
+      <SectionHead
+        eyebrow="The platform"
+        title={
+          <>
+            Everything WhatsApp can do <br className="hidden sm:block" />
+            <span className="s-grad">for your business.</span>
+          </>
+        }
+        sub="Scroll through the seven modules your team will use every day."
+      />
+      <StickyStory
+        chapters={CHAPTERS}
+        visual={(i) => {
+          const V = VISUALS[i];
+          return (
+            <div className="flex justify-center">
+              <V />
             </div>
-          </FadeIn>
-        </div>
-      </section>
+          );
+        }}
+      />
+    </section>
+  );
+}
 
-      {/* Why AllChat (Features) */}
-      <section id="features" className="py-16 md:py-24 px-4 sm:px-6 relative overflow-hidden bg-white border-t border-gray-50">
-        <div className="absolute top-[5%] left-[-3%] opacity-[0.07] pointer-events-none">
-          <Network size={320} className="text-[#25D366]" />
-        </div>
-        <div className="absolute bottom-[10%] right-[2%] opacity-[0.07] pointer-events-none">
-          <Zap size={180} className="text-[#075E54]" />
-        </div>
+/* ---------------- Horizontal "also included" ---------------- */
+const MORE = [
+  { icon: Kanban, t: "Lead Pipeline", d: "Kanban stages from New to Won, follow-up activities, reminders and exportable lead-type reports." },
+  { icon: ClipboardList, t: "WhatsApp Forms", d: "Ask questions one by one inside chat: text, email, number, choices. Responses land in AllChat and Sheets." },
+  { icon: FileSpreadsheet, t: "Google Sheets Sync", d: "Run campaigns straight from a sheet on a timer and push message-level reports back to it." },
+  { icon: Tags, t: "Tags & Segments", d: "Tag contacts by hand or automatically from workflows, then target campaigns and drips by tag." },
+  { icon: UserMinus, t: "Opt-out Management", d: "Customers who opt out are saved and skipped automatically by future sends." },
+  { icon: Users, t: "Team & Roles", d: "Create sub-users with their own logins, permissions and usage limits per day, month or lifetime." },
+  { icon: Code2, t: "REST API", d: "Send templates and texts, manage contacts and list templates with a simple Bearer API key." },
+  { icon: Webhook, t: "Webhooks & Zapier", d: "Push leads in from Zapier, Make, Pabbly, n8n, Google Forms, Typeform or Jotform." },
+  { icon: BarChart3, t: "Reports & Analytics", d: "Delivered, read, replied, failed, invalid and duplicate filters on every campaign." },
+];
 
-        <div className="relative max-w-7xl mx-auto z-10">
-          <FadeIn className="text-center mb-12 md:mb-20">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-              <AnimatedText>Why AllChat?</AnimatedText>
+function MoreFeatures() {
+  return (
+    <HorizontalScroll
+      header={
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <Eyebrow>And there&apos;s more</Eyebrow>
+            <h2 className="s-display text-[36px] text-[#06231a] sm:text-5xl lg:text-[60px]">
+              Built in. <span className="s-grad">Not bolted on.</span>
             </h2>
-            <p className="text-base md:text-lg text-gray-400 max-w-2xl mx-auto px-4">Tools needed to streamline customer communication while helping you use the WhatsApp Business Platform responsibly.</p>
-          </FadeIn>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {features.map((feature, i) => (
-              <FadeIn key={feature.title} delay={i * 0.1}>
-                <div className="bg-white p-6 md:p-8 rounded-[1.5rem] md:rounded-[2rem] border border-black/5 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] hover:shadow-[0_20px_50px_-15px_rgba(37,211,102,0.2)] hover:-translate-y-2 transition-all duration-500 group h-full">
-                  <div className="bg-gradient-to-br from-[#f0fdf4] to-[#e0f2fe] w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:from-[#25D366] group-hover:to-[#1ebe5d] transition-all duration-500 shadow-sm">
-                    <feature.icon className="h-7 w-7 text-[#075E54] group-hover:text-white transition-colors duration-500" />
-                  </div>
-                  <h3 className="text-lg md:text-xl font-semibold text-gray-800 mb-3">{feature.title}</h3>
-                  <p className="text-sm md:text-base text-gray-400 leading-relaxed">{feature.desc}</p>
-                </div>
-              </FadeIn>
-            ))}
           </div>
+          <p className="max-w-sm text-[17px] text-[#4b6358]">Keep scrolling to see the rest of the toolkit included with AllChat.</p>
         </div>
-      </section>
-
-      {/* How It Works */}
-      <section id="how" className="py-16 md:py-24 px-4 sm:px-6 bg-[#f8fafc] relative overflow-hidden">
-        <div className="absolute top-[15%] right-[5%] opacity-[0.07] pointer-events-none">
-          <Rocket size={220} className="text-[#075E54] rotate-12" />
-        </div>
-        <div className="absolute bottom-[10%] left-[5%] opacity-[0.07] pointer-events-none">
-          <MessagesSquare size={200} className="text-[#25D366]" />
-        </div>
-
-        <div className="max-w-4xl mx-auto relative z-10">
-          <FadeIn className="text-center mb-12 md:mb-20">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-              <AnimatedText>How It Works</AnimatedText>
-            </h2>
-            <p className="text-base md:text-lg text-gray-400">Get started in just a few simple steps</p>
-          </FadeIn>
-          
-          <div className="relative">
-            {steps.map((step, i) => (
-              <FadeIn key={`step-${i}`} delay={i * 0.1}>
-                <div className="flex items-center mb-8 group">
-                  <div className="relative z-10 bg-white border border-[#25D366]/20 text-[#075E54] font-bold w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center shadow-md mr-6 group-hover:bg-[#25D366] group-hover:text-white group-hover:scale-110 transition-all duration-300 text-lg md:text-xl">
-                    {i + 1}
-                  </div>
-                  <div className="bg-white p-4 md:p-6 rounded-2xl flex-1 shadow-[0_5px_20px_rgb(0,0,0,0.03)] border border-black/5 group-hover:border-[#25D366]/30 transition-all duration-300">
-                    <p className="text-base md:text-lg font-medium text-gray-700">{step}</p>
-                  </div>
-                </div>
-                {i !== steps.length - 1 && (
-                  <div className="absolute left-7 md:left-8 top-16 h-[calc(100%-5rem)] w-px bg-gradient-to-b from-[#25D366]/30 to-transparent -translate-x-1/2"></div>
-                )}
-              </FadeIn>
-            ))}
+      }
+    >
+      {MORE.map((m, i) => (
+        <SpotCard key={m.t} tilt className="s-card s-card-hover group flex h-[340px] w-[300px] shrink-0 snap-start flex-col justify-between p-7 sm:w-[340px]">
+          <div>
+            <div className="text-sm font-bold text-[#25d366]">{String(i + 1).padStart(2, "0")}</div>
+            <div className="mt-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ecfdf3] to-[#d6f3df] text-[#075e54] transition-all duration-500 group-hover:rotate-[-6deg] group-hover:scale-110 group-hover:from-[#25d366] group-hover:to-[#128c7e] group-hover:text-white">
+              <m.icon className="h-7 w-7" />
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Industries We Serve */}
-      <section className="py-16 md:py-24 px-4 sm:px-6 bg-[#f0fdf4] relative overflow-hidden">
-        <div className="absolute top-[10%] left-[8%] opacity-[0.08] pointer-events-none">
-          <Network size={250} className="text-[#075E54]" />
-        </div>
-        <div className="absolute bottom-[10%] right-[8%] opacity-[0.08] pointer-events-none">
-          <Send size={180} className="text-[#25D366]" />
-        </div>
-
-        <div className="max-w-7xl mx-auto relative z-10">
-          <FadeIn className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-              <AnimatedText>Industries We Serve</AnimatedText>
-            </h2>
-          </FadeIn>
-          <div className="flex flex-wrap justify-center gap-4">
-            {industries.map((ind, i) => (
-              <FadeIn key={ind.label} delay={i * 0.05}>
-                <a 
-                  href={ind.href}
-                  className="block bg-white p-4 md:p-5 px-6 md:px-8 rounded-full text-center shadow-[0_4px_15px_rgb(0,0,0,0.03)] border border-black/5 hover:border-[#25D366]/40 hover:shadow-[0_10px_25px_rgb(37,211,102,0.1)] hover:-translate-y-1 transition-all duration-300 cursor-pointer"
-                >
-                  <p className="font-semibold text-sm md:text-base text-gray-600 hover:text-[#075E54] transition-colors">{ind.label}</p>
-                </a>
-              </FadeIn>
-            ))}
+          <div>
+            <h3 className="text-2xl font-bold text-[#06231a]">{m.t}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-[#4b6358]">{m.d}</p>
           </div>
-        </div>
-      </section>
+        </SpotCard>
+      ))}
+    </HorizontalScroll>
+  );
+}
 
-      {/* Built for Security & Benefits */}
-      <section className="py-16 md:py-24 px-4 sm:px-6 bg-white relative overflow-hidden border-t border-gray-50">
-        <div className="absolute top-[20%] right-[5%] opacity-[0.07] pointer-events-none">
-          <ShieldCheck size={260} className="text-[#25D366]" />
-        </div>
-        <div className="absolute bottom-[15%] left-[5%] opacity-[0.07] pointer-events-none">
-          <MessageCircle size={200} className="text-[#075E54]" />
-        </div>
+/* ---------------- Numbers ---------------- */
+function Numbers() {
+  const stats = [
+    { n: 12, s: "+", l: "modules in one dashboard" },
+    { n: 9, s: "", l: "workflow building blocks" },
+    { n: 13, s: "", l: "lead pipeline stages" },
+    { n: 2, s: "", l: "AI agent languages" },
+  ];
+  return (
+    <section className="bg-white px-5 py-28">
+      <div className="mx-auto grid max-w-7xl gap-px overflow-hidden rounded-[32px] border border-black/5 bg-black/5 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((s, i) => (
+          <Reveal key={s.l} delay={i * 0.08} className="group bg-white p-10 transition-colors duration-500 hover:bg-[#f3fcf6]">
+            <div className="s-display text-5xl text-[#06231a]">
+              <Counter to={s.n} suffix={s.s} />
+            </div>
+            <div className="mt-3 text-[15px] font-medium text-[#4b6358]">{s.l}</div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
 
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 md:gap-16 items-center relative z-10">
-          <FadeIn>
-            <span className="inline-block bg-[#e7f8ef] text-[#075E54] px-4 py-1 rounded-full text-xs md:text-sm font-medium mb-6">
-              Built for Security
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 tracking-tight">
-              <AnimatedText>Why Businesses Choose AllChat</AnimatedText>
-            </h2>
-            <p className="text-gray-400 mb-8 leading-relaxed text-base md:text-lg">
-              We are committed to helping businesses use the WhatsApp Business Platform responsibly. Platform Data is processed only to deliver requested services while respecting applicable privacy and security requirements.
+/* ---------------- Bento ---------------- */
+function Bento() {
+  return (
+    <section className="bg-[#fbfbf8] px-5 py-28">
+      <SectionHead eyebrow="Built for trust" title={<>Secure by design. <span className="s-grad">Simple by default.</span></>} />
+      <div className="mx-auto mt-16 grid max-w-7xl gap-5 md:grid-cols-6">
+        <Reveal className="md:col-span-4">
+          <SpotCard className="s-card s-card-hover h-full p-8 sm:p-10">
+            <ShieldCheck className="h-10 w-10 text-[#25d366]" />
+            <h3 className="mt-6 text-3xl font-bold text-[#06231a]">Connect with Meta Embedded Signup</h3>
+            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-[#4b6358]">
+              Link your own WhatsApp Business Account through Meta&apos;s official flow. You never share passwords, and your number, templates and data stay yours.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {benefits.map((benefit) => (
-                <motion.div 
-                  key={benefit}
-                  whileHover={{ scale: 1.02 }}
-                  className="flex items-center space-x-3 p-3 md:p-4 rounded-xl bg-white border border-black/5 shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <CheckCircle2 className="h-5 w-5 text-[#25D366] flex-shrink-0" />
-                  <span className="font-medium text-gray-600 text-sm md:text-base">{benefit}</span>
-                </motion.div>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {["Official Cloud API", "Your own WABA", "Multiple numbers", "Template sync"].map((t) => (
+                <span key={t} className="rounded-full border border-[#d6f3df] bg-[#f3fcf6] px-3 py-1.5 text-[13px] font-medium text-[#075e54]">
+                  {t}
+                </span>
               ))}
             </div>
-          </FadeIn>
-          
-          <FadeIn delay={0.2}>
-            <div className="relative mt-8 md:mt-0">
-              <div className="absolute -top-10 -left-10 h-72 w-72 bg-[#25D366]/10 rounded-full filter blur-3xl"></div>
-              <div className="absolute -bottom-10 -right-10 h-72 w-72 bg-[#075E54]/10 rounded-full filter blur-3xl"></div>
-              
-              <div className="relative bg-white/80 backdrop-blur-xl p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] border border-white">
-                <div className="flex items-center mb-6 pb-4 border-b border-gray-100">
-                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-[#25D366] to-[#075E54] flex items-center justify-center text-white text-xl font-bold mr-4">A</div>
-                  <div>
-                    <p className="font-semibold text-gray-800">AllChat Team</p>
-                    <p className="text-sm text-green-500 flex items-center"><span className="h-2 w-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>Online</p>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div className="bg-[#e7f8ef] p-4 rounded-2xl rounded-tl-sm max-w-[60%] shadow-sm">
-                    <p className="text-gray-700 text-sm">Hello! How can we help your business today?</p>
-                  </div>
-                  <div className="bg-gray-100 p-4 rounded-2xl rounded-tr-sm max-w-[60%] ml-auto text-right shadow-sm">
-                    <p className="text-gray-700 text-sm">We need a secure shared inbox for our team.</p>
-                  </div>
-                  <div className="bg-[#e7f8ef] p-4 rounded-2xl rounded-tl-sm max-w-[80%] shadow-sm">
-                    <p className="text-gray-700 text-sm">Great! AllChat is built exactly for that. Let's get you started! 🚀</p>
-                  </div>
-                </div>
-              </div>
+          </SpotCard>
+        </Reveal>
+        <Reveal delay={0.1} className="md:col-span-2">
+          <SpotCard dark className="s-dark h-full rounded-[28px] p-8 sm:p-10">
+            <Lock className="h-10 w-10 text-[#25d366]" />
+            <h3 className="mt-6 text-2xl font-bold">Hashed API keys</h3>
+            <p className="mt-3 text-[15px] leading-relaxed text-white/60">REST API keys are stored hashed and can be revoked at any time.</p>
+            <div className="mt-6 rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-[13px] text-[#25d366]">ac_live_••••••••</div>
+          </SpotCard>
+        </Reveal>
+        <Reveal delay={0.05} className="md:col-span-2">
+          <SpotCard className="s-card s-card-hover h-full p-8">
+            <KeyRound className="h-9 w-9 text-[#128c7e]" />
+            <h3 className="mt-5 text-xl font-bold text-[#06231a]">Role-based team access</h3>
+            <p className="mt-2 text-[15px] text-[#4b6358]">Sub-users get only the modules and limits you allow.</p>
+          </SpotCard>
+        </Reveal>
+        <Reveal delay={0.1} className="md:col-span-2">
+          <SpotCard className="s-card s-card-hover h-full p-8">
+            <UserMinus className="h-9 w-9 text-[#128c7e]" />
+            <h3 className="mt-5 text-xl font-bold text-[#06231a]">Respect opt-outs</h3>
+            <p className="mt-2 text-[15px] text-[#4b6358]">Opted-out numbers are skipped automatically across every send.</p>
+          </SpotCard>
+        </Reveal>
+        <Reveal delay={0.15} className="md:col-span-2">
+          <SpotCard className="s-card s-card-hover h-full p-8">
+            <Inbox className="h-9 w-9 text-[#128c7e]" />
+            <h3 className="mt-5 text-xl font-bold text-[#06231a]">Transparent billing</h3>
+            <p className="mt-2 text-[15px] text-[#4b6358]">See balance, recharges and per-message spend in Transactions.</p>
+          </SpotCard>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- How it works (line draws on scroll) ---------------- */
+function HowItWorks() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.7", "end 0.6"] });
+  const steps = [
+    ["Sign up", "Create your AllChat account in a minute."],
+    ["Connect WhatsApp", "Link your WhatsApp Business Account with Meta Embedded Signup."],
+    ["Create templates", "Design messages and submit them to Meta for approval."],
+    ["Invite your team", "Add sub-users, set permissions and turn on auto-assignment."],
+    ["Launch & automate", "Send campaigns, start drips, switch on workflows and the AI Agent."],
+  ];
+  return (
+    <section className="bg-white px-5 py-28">
+      <SectionHead eyebrow="How it works" title={<>Live in <span className="s-grad">five steps.</span></>} />
+      <div ref={ref} className="relative mx-auto mt-16 max-w-3xl">
+        <div className="absolute bottom-6 left-[27px] top-6 w-[2px] bg-black/5" />
+        <motion.div style={{ scaleY: scrollYProgress }} className="absolute bottom-6 left-[27px] top-6 w-[2px] origin-top bg-gradient-to-b from-[#25d366] to-[#128c7e]" />
+        {steps.map(([t, d], i) => (
+          <Reveal key={t} delay={0.05} className="group relative mb-6 flex items-start gap-6 last:mb-0">
+            <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#d6f3df] bg-white text-lg font-bold text-[#075e54] shadow-sm transition-all duration-500 group-hover:scale-110 group-hover:bg-[#25d366] group-hover:text-white">
+              {i + 1}
             </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="py-16 md:py-24 px-4 sm:px-6 bg-[#f1f5f9] relative overflow-hidden">
-        <div className="absolute top-[10%] left-[5%] opacity-[0.07] pointer-events-none">
-          <MessagesSquare size={260} className="text-[#075E54]" />
-        </div>
-        <div className="absolute bottom-[15%] right-[5%] opacity-[0.07] pointer-events-none">
-          <Bot size={220} className="text-[#25D366]" />
-        </div>
-
-        <div className="max-w-3xl mx-auto relative z-10">
-          <FadeIn className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-              <AnimatedText>Frequently Asked Questions</AnimatedText>
-            </h2>
-            <p className="text-base md:text-lg text-gray-400">Everything you need to know about the platform</p>
-          </FadeIn>
-          
-          <div>
-            {faqs.map((faq, i) => (
-              <FadeIn key={faq.q} delay={i * 0.05}>
-                <FAQItem 
-                  question={faq.q} 
-                  answer={faq.a} 
-                  isOpen={openFaq === i} 
-                  onToggle={() => setOpenFaq(openFaq === i ? null : i)} 
-                />
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Call To Action */}
-      <section className="py-16 md:py-24 px-4 sm:px-6 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <FadeIn>
-            <div className="relative bg-gradient-to-br from-[#075E54] to-[#128C7E] rounded-[2rem] md:rounded-[3rem] py-16 md:py-20 px-6 md:px-8 text-center overflow-hidden shadow-[0_30px_80px_-20px_rgba(7,94,84,0.5)]">
-              
-              <div className="absolute -top-20 -left-20 h-72 w-72 bg-white/10 rounded-full filter blur-3xl"></div>
-              <div className="absolute -bottom-20 -right-20 h-72 w-72 bg-[#25D366]/20 rounded-full filter blur-3xl"></div>
-              
-              <div className="absolute top-10 left-[10%] opacity-[0.15] pointer-events-none hidden md:block">
-                <Rocket size={80} className="text-white -rotate-45" />
-              </div>
-              <div className="absolute bottom-10 right-[15%] opacity-[0.15] pointer-events-none hidden md:block">
-                <MessagesSquare size={90} className="text-white" />
-              </div>
-
-              <div className="relative z-10">
-                <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight max-w-2xl mx-auto">
-                  <AnimatedText>Ready to improve your</AnimatedText>
-                  <AnimatedText delay={0.1}>business communication?</AnimatedText>
-                </h2>
-                <p className="text-base md:text-lg text-green-100/80 mb-10">Start using AllChat today.</p>
-                <div className="flex flex-col md:flex-row justify-center gap-4 px-4">
-                  <a href="/contact" className="block">
-                  <button className="group bg-white text-[#075E54] px-8 py-4 rounded-full font-semibold hover:bg-gray-100 transition-all shadow-lg hover:-translate-y-1 flex items-center justify-center">
-                    Start Free <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition" />
-                  </button>
-                  </a>
-                  <a href="/contact" className="block">
-                    <button className="bg-transparent border-2 border-white/30 text-white px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-all shadow-sm hover:-translate-y-1">
-                      Contact Sales
-                    </button>
-                  </a>
-                </div>
-              </div>
+            <div className="flex-1 rounded-2xl border border-black/5 bg-[#fbfdfc] p-5 transition-all duration-500 group-hover:-translate-y-1 group-hover:border-[#25d366]/30 group-hover:shadow-[0_20px_40px_-25px_rgba(18,140,126,0.6)]">
+              <h3 className="text-lg font-bold text-[#06231a]">{t}</h3>
+              <p className="mt-1 text-[15px] text-[#4b6358]">{d}</p>
             </div>
-          </FadeIn>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Industries ---------------- */
+function Industries() {
+  const items = [
+    { l: "Automotive", e: "🚗", href: "/automotive" },
+    { l: "Retail", e: "🛍️" },
+    { l: "Healthcare", e: "🩺" },
+    { l: "Education", e: "🎓" },
+    { l: "Real Estate", e: "🏠" },
+    { l: "E-commerce", e: "📦" },
+    { l: "Logistics", e: "🚚" },
+    { l: "Hospitality", e: "🏨" },
+    { l: "Salons & Clinics", e: "💇" },
+    { l: "Financial Services", e: "💳" },
+    { l: "Professional Services", e: "💼" },
+    { l: "Manufacturing", e: "🏭" },
+  ];
+  return (
+    <section className="s-mesh overflow-hidden px-5 py-28">
+      <SectionHead eyebrow="Industries" title={<>Made for businesses <span className="s-grad">that talk to customers.</span></>} />
+      <div className="mt-14 space-y-4">
+        <Marquee duration={45}>
+          {items.slice(0, 6).map((it) => (
+            <IndustryPill key={it.l} {...it} />
+          ))}
+        </Marquee>
+        <Marquee duration={45} reverse>
+          {items.slice(6).map((it) => (
+            <IndustryPill key={it.l} {...it} />
+          ))}
+        </Marquee>
+      </div>
+    </section>
+  );
+}
+function IndustryPill({ l, e, href }: { l: string; e: string; href?: string }) {
+  const inner = (
+    <span className="group flex items-center gap-3 whitespace-nowrap rounded-full border border-black/5 bg-white px-6 py-4 text-[17px] font-semibold text-[#06231a] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#25d366]/40 hover:shadow-[0_14px_30px_-16px_rgba(18,140,126,0.6)]">
+      <span className="text-2xl transition-transform duration-300 group-hover:scale-125">{e}</span>
+      {l}
+      {href && <ArrowRight className="h-4 w-4 text-[#25d366]" />}
+    </span>
+  );
+  return href ? <Link href={href}>{inner}</Link> : inner;
+}
+
+/* ---------------- Page ---------------- */
+const FAQS = [
+  { q: "What is AllChat?", a: "AllChat is a WhatsApp Business platform developed by The Real Leads. It brings live chat, campaigns, drip sequences, workflows, an AI agent, a WhatsApp shop, appointments and lead management into one dashboard." },
+  { q: "How do I connect my WhatsApp number?", a: "Open Settings in the dashboard and connect your own WhatsApp Business Account with Meta Embedded Signup. No passwords are shared with us." },
+  { q: "Can my whole team use one number?", a: "Yes. Everyone works from a shared inbox. You can create sub-users with their own permissions, transfer chats and turn on automatic assignment." },
+  { q: "Does the AI Agent replace my team?", a: "No. It answers common questions and books appointments using the business details you give it, and falls back to your team with a message and support email when it can't help." },
+  { q: "Can I connect AllChat to my other tools?", a: "Yes. Use the REST API with an API key, or send leads in from Zapier, Make, Pabbly, n8n, Google Forms, Typeform and Jotform through an inbound webhook URL. Google Sheets and Razorpay connect natively." },
+  { q: "Are WhatsApp charges included?", a: "Meta's WhatsApp conversation charges are billed separately from your AllChat plan and deducted from your balance. Every charge appears in Transactions." },
+];
+
+export default function HomePage() {
+  return (
+    <div className="overflow-x-clip text-[#06231a]">
+      <Hero />
+      <Ticker />
+      <Statement />
+      <ProductStory />
+      <MoreFeatures />
+      <Numbers />
+      <Bento />
+      <HowItWorks />
+      <Industries />
+      <section className="bg-white px-5 py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.4fr]">
+          <SectionHead align="left" eyebrow="FAQ" title={<>Questions, <span className="s-grad">answered.</span></>} sub={<>Still curious? Read the <Link href="/docs" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">documentation</Link> or <Link href="/contact" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">talk to us</Link>.</>} />
+          <Reveal delay={0.1}>
+            <FAQList items={FAQS} />
+          </Reveal>
         </div>
       </section>
+      <CTABand title={["Ready to grow on", <span key="w" className="s-grad-light">WhatsApp?</span>]} sub="Set up in minutes. Our team helps you onboard on every plan." />
     </div>
   );
 }
