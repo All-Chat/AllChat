@@ -30,6 +30,7 @@ const cols = [
       { label: "Data Deletion", href: "/data-deletion" },
       { label: "Cookie Policy", href: "/cookie-policy" },
       { label: "Acceptable Use", href: "/acceptable-use" },
+      { label: "Security", href: "/security" },
     ],
   },
 ];
