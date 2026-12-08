@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { connectDB } from '@/lib/mongodb'
 import Blog from '@/models/Blog'
+import { revalidateBlogPages } from '@/lib/revalidateBlogs'
 
 interface RouteParams {
   params: Promise<{ id: string }>
@@ -49,6 +50,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 })
     }
 
+    revalidateBlogPages()
     return NextResponse.json({ success: true, data: updatedBlog })
   } catch (error: any) {
     if (error.code === 11000 && error.keyPattern?.slug) {
@@ -75,6 +77,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 })
     }
 
+    revalidateBlogPages()
     return NextResponse.json({ success: true, data: {} })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Server error'

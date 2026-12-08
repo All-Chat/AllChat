@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { connectDB } from '@/lib/mongodb'
 import Blog from '@/models/Blog'
+import { revalidateBlogPages } from '@/lib/revalidateBlogs'
 
 // GET: Fetch all blogs
 export async function GET() {
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
       slug: baseSlug,
     });
 
+    revalidateBlogPages()
     return NextResponse.json({ success: true, data: newBlog }, { status: 201 })
   } catch (error: any) {
     // Handle duplicate slug errors gracefully

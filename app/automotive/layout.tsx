@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 
 export const metadata: Metadata = {
+  title: 'AllChat for Automotive — Sell More Cars on WhatsApp',
   description:
     'AllChat for automotive dealerships: capture leads, book test drives, share car catalogs and follow up with buyers automatically on WhatsApp to sell more cars.',
 };

@@ -303,12 +303,17 @@ export default function CreateBlogPage() {
       toast.error('This slug is already taken. Please modify it.')
       return
     }
-    setLoading(true)
-    if (!bannerImage) {
-      toast.error('Please select a banner image.')
-      setLoading(false)
+    // Only the title (name) and content are required.
+    if (!title.trim()) {
+      toast.error('Please enter a blog title.')
       return
     }
+    const hasContent = content.replace(/<[^>]*>|&nbsp;/g, '').trim() || /<(img|video|iframe)\b/i.test(content)
+    if (!hasContent) {
+      toast.error('Please add some blog content.')
+      return
+    }
+    setLoading(true)
 
     const payload = {
       title,
@@ -316,7 +321,7 @@ export default function CreateBlogPage() {
       writer,
       readingTime,
       content,
-      bannerImage,
+      bannerImage: bannerImage || '',
       metaTitle,
       metaDescription,
       canonicalUrl,
@@ -518,7 +523,7 @@ export default function CreateBlogPage() {
                   {/* Title */}
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Type className="w-3.5 h-3.5" /> Blog Title
+                      <Type className="w-3.5 h-3.5" /> Blog Title <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -539,7 +544,6 @@ export default function CreateBlogPage() {
                       type="text"
                       value={writer}
                       onChange={(e) => setWriter(e.target.value)}
-                      required
                       className={inputBaseClass}
                       placeholder="John Doe"
                     />
@@ -558,7 +562,6 @@ export default function CreateBlogPage() {
                       setSlug(e.target.value)
                       setSlugEditedManually(true)
                     }}
-                    required
                     className={`${inputBaseClass} ${
                       slugStatus === 'taken' ? 'border-red-400 bg-red-50' : ''
                     }`}
@@ -601,7 +604,6 @@ export default function CreateBlogPage() {
                     type="text"
                     value={readingTime}
                     onChange={(e) => setReadingTime(e.target.value)}
-                    required
                     className={inputBaseClass}
                     placeholder="e.g., 5 mins"
                   />
@@ -712,7 +714,6 @@ export default function CreateBlogPage() {
                                 type="file"
                                 accept="image/*"
                                 onChange={handleImageChange}
-                                required
                                 className="sr-only"
                               />
                             </label>
@@ -727,7 +728,7 @@ export default function CreateBlogPage() {
                 {/* Content Editor Button */}
                 <div>
                   <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <Workflow className="w-3.5 h-3.5" /> Content
+                    <Workflow className="w-3.5 h-3.5" /> Content <span className="text-red-500">*</span>
                   </label>
                   <button
                     type="button"

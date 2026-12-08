@@ -1,9 +1,44 @@
 // Single source for the site's public pages.
-// Used by app/sitemap.ts (XML sitemap) and app/site-map/page.tsx (HTML sitemap).
+// Used by the XML sitemaps (app/sitemap.xml, app/sitemap-pages.xml, app/sitemap-blogs.xml)
+// and the HTML sitemap (app/site-map/page.tsx).
 import { connectDB } from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 
 export const SITE_URL = "https://www.allchat.in";
+
+// Last time the static pages changed. Update this when you edit or add a page,
+// so search engines see a real <lastmod> instead of "now" on every request.
+export const PAGES_LAST_MODIFIED = new Date("2026-12-08T00:00:00Z");
+
+const escapeXml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+
+export const absoluteUrl = (path: string) => (path === "/" ? SITE_URL : `${SITE_URL}${path}`);
+
+type UrlEntry = { loc: string; lastmod: Date; changefreq?: string; priority?: number };
+
+export function urlsetXml(entries: UrlEntry[]): string {
+  const body = entries
+    .map(
+      (e) =>
+        `  <url>\n    <loc>${escapeXml(e.loc)}</loc>\n    <lastmod>${e.lastmod.toISOString()}</lastmod>` +
+        (e.changefreq ? `\n    <changefreq>${e.changefreq}</changefreq>` : "") +
+        (e.priority != null ? `\n    <priority>${e.priority.toFixed(1)}</priority>` : "") +
+        `\n  </url>`
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+}
+
+export function sitemapIndexXml(sitemaps: { loc: string; lastmod: Date }[]): string {
+  const body = sitemaps
+    .map((s) => `  <sitemap>\n    <loc>${escapeXml(s.loc)}</loc>\n    <lastmod>${s.lastmod.toISOString()}</lastmod>\n  </sitemap>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
+}
+
+export const xmlResponse = (xml: string) =>
+  new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 
 export type SitePage = {
   label: string;

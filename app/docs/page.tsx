@@ -391,7 +391,7 @@ export default function DocsPage() {
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
 
   useEffect(() => {
-    document.title = "Documentation · AllChat";
+    document.title = "AllChat Docs – Guides & API Reference";
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: "-20% 0px -70% 0px" }

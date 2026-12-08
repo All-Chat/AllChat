@@ -1,9 +1,17 @@
 /* eslint-disable @next/next/no-img-element, @typescript-eslint/no-explicit-any */
-import { connectDB } from '@/lib/mongodb'
-import Blog from '@/models/Blog'
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { getBlogSummaries } from '@/lib/blogData'
 
-export const dynamic = 'force-dynamic'
+// Cached and re-rendered at most every 5 minutes (and immediately when a blog is saved).
+export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'AllChat Blog',
+  description: 'Guides and articles on WhatsApp marketing, automation and customer engagement from the AllChat team.',
+  // Blog pages are kept out of search results.
+  robots: { index: false, follow: false },
+}
 
 
 /* -------------------------------------------------------------------------- */
@@ -48,16 +56,15 @@ function Meta({ items }: { items: string[] }) {
 /* -------------------------------------------------------------------------- */
 
 export default async function BlogsPage() {
-  await connectDB()
-  const docs = await Blog.find({}).sort({ createdAt: -1 }).lean()
+  const docs = await getBlogSummaries()
 
-  const blogs: BlogCardData[] = (docs as any[]).map((d) => ({
-    _id: String(d._id),
-    slug: String(d.slug ?? ''),
-    title: String(d.title ?? ''),
-    writer: String(d.writer ?? ''),
-    bannerImage: String(d.bannerImage ?? ''),
-    readingTime: String(d.readingTime ?? ''),
+  const blogs: BlogCardData[] = docs.map((d) => ({
+    _id: d.id,
+    slug: d.slug,
+    title: d.title,
+    writer: d.writer,
+    bannerImage: d.bannerSrc,
+    readingTime: d.readingTime,
     date: formatDate(d.createdAt),
   }))
 
@@ -108,13 +115,15 @@ export default async function BlogsPage() {
                   href={`/blogs/${feature.slug}`}
                   className="group grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14"
                 >
-                  <div className="overflow-hidden rounded-xl border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
-                    <img
-                      src={feature.bannerImage}
-                      alt={feature.title}
-                      className="block h-auto w-full transition-opacity duration-300 group-hover:opacity-90"
-                    />
-                  </div>
+                  {feature.bannerImage && (
+                    <div className="overflow-hidden rounded-xl border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
+                      <img
+                        src={feature.bannerImage}
+                        alt={feature.title}
+                        className="block h-auto w-full transition-opacity duration-300 group-hover:opacity-90"
+                      />
+                    </div>
+                  )}
 
                   <div>
                     <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#075E54]">
@@ -156,14 +165,16 @@ export default async function BlogsPage() {
                       href={`/blogs/${blog.slug}`}
                       className="bl-fade group mb-12 block break-inside-avoid"
                     >
-                      <div className="overflow-hidden rounded-lg border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
-                        <img
-                          src={blog.bannerImage}
-                          alt={blog.title}
-                          loading="lazy"
-                          className="block h-auto w-full transition-opacity duration-300 group-hover:opacity-90"
-                        />
-                      </div>
+                      {blog.bannerImage && (
+                        <div className="overflow-hidden rounded-lg border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
+                          <img
+                            src={blog.bannerImage}
+                            alt={blog.title}
+                            loading="lazy"
+                            className="block h-auto w-full transition-opacity duration-300 group-hover:opacity-90"
+                          />
+                        </div>
+                      )}
                       <h3
                         className="mt-5 text-[1.35rem] font-medium leading-snug text-[#0B1F1A] decoration-[#075E54]/40 decoration-1 underline-offset-4 group-hover:underline"
                       >

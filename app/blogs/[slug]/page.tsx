@@ -1,12 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @next/next/no-img-element */
 import type { Metadata } from 'next'
-import { connectDB } from '@/lib/mongodb'
-import Blog from '@/models/Blog'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import BlogContent from '@/components/BlogContent'
+import { getBlogBySlug, getBlogSummaries } from '@/lib/blogData'
 
-export const dynamic = 'force-dynamic'
+// Cached and re-rendered at most every 5 minutes (and immediately when a blog is
+// saved in /create-blog). Was force-dynamic, which hit MongoDB on every visit and let
+// the meta tags stream in late, so SEO extensions sometimes found none.
+export const revalidate = 300
+
+// Render each post on its first visit, then serve it from the cache.
+export function generateStaticParams() {
+  return []
+}
 
 
 interface PageProps {
@@ -21,24 +28,33 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  await connectDB()
-  const blog = await Blog.findOne({ slug }).lean()
+  const blog = await getBlogBySlug(slug)
+
+  // Blog posts are kept out of search results.
+  const robots = { index: false, follow: false }
 
   if (!blog) {
     return {
       title: 'Blog Not Found',
       description: 'The blog you are looking for does not exist.',
+      robots,
     }
   }
 
   return {
+    robots,
     title: (blog as any).metaTitle || (blog as any).title,
     description:
       (blog as any).metaDescription ||
-      (blog as any).content?.substring(0, 150) ||
+      String((blog as any).content || '')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 155) ||
       '',
     alternates: {
-      canonical: (blog as any).canonicalUrl || `/blog/${(blog as any).slug}`,
+      canonical: (blog as any).canonicalUrl || `/blogs/${(blog as any).slug}`,
     },
   }
 }
@@ -55,9 +71,7 @@ function MetaDot() {
 
 export default async function BlogDetailPage({ params }: PageProps) {
   const { slug } = await params
-  await connectDB()
-
-  const blog = (await Blog.findOne({ slug }).lean()) as any
+  const blog = (await getBlogBySlug(slug)) as any
 
   if (!blog) {
     notFound()
@@ -65,7 +79,6 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
   const serializedBlog = {
     ...blog,
-    _id: blog._id.toString(),
     createdAt: blog.createdAt
       ? new Date(blog.createdAt).toLocaleDateString('en-US', {
           year: 'numeric',
@@ -76,16 +89,13 @@ export default async function BlogDetailPage({ params }: PageProps) {
   }
 
   /* "More articles" rail — latest posts excluding the current one */
-  const moreDocs = (await Blog.find({ slug: { $ne: slug } })
-    .sort({ createdAt: -1 })
-    .limit(5)
-    .lean()) as any[]
+  const moreDocs = await getBlogSummaries({ excludeSlug: slug, limit: 5 })
 
   const moreBlogs = moreDocs.map((d) => ({
-    title: d.title as string,
-    writer: d.writer as string | undefined,
-    bannerImage: d.bannerImage as string,
-    readingTime: d.readingTime as string | undefined,
+    title: d.title,
+    writer: d.writer || undefined,
+    bannerImage: d.bannerSrc,
+    readingTime: d.readingTime || undefined,
     href: `/blogs/${d.slug}`,
   }))
 
@@ -100,10 +110,16 @@ export default async function BlogDetailPage({ params }: PageProps) {
       `}</style>
 
       {/* JSON-LD schema markup for Google (unchanged) */}
+      {/* Some saved markup includes its own <script> tag; strip it so the JSON-LD isn't nested. */}
       {blog.schemaMarkup && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: blog.schemaMarkup }}
+          dangerouslySetInnerHTML={{
+            __html: String(blog.schemaMarkup)
+              .replace(/^\s*<script[^>]*>/i, '')
+              .replace(/<\/script>\s*$/i, '')
+              .trim(),
+          }}
         />
       )}
 
@@ -149,13 +165,15 @@ export default async function BlogDetailPage({ params }: PageProps) {
         </header>
 
         {/* -------------------------------- banner -------------------------------- */}
-        <figure className="mt-10 overflow-hidden rounded-xl border border-[#0B1F1A]/[0.08] bg-[#eef1ee] sm:mt-14">
-          <img
-            src={serializedBlog.bannerImage}
-            alt={serializedBlog.title}
-            className="block h-auto w-full"
-          />
-        </figure>
+        {serializedBlog.bannerSrc && (
+          <figure className="mt-10 overflow-hidden rounded-xl border border-[#0B1F1A]/[0.08] bg-[#eef1ee] sm:mt-14">
+            <img
+              src={serializedBlog.bannerSrc}
+              alt={serializedBlog.title}
+              className="block h-auto w-full"
+            />
+          </figure>
+        )}
 
         {/* ------------------- reading column + "more articles" rail ------------------- */}
         <div className="mt-12 flex flex-col gap-16 sm:mt-16 xl:flex-row xl:items-start xl:justify-between xl:gap-12">
@@ -188,12 +206,14 @@ export default async function BlogDetailPage({ params }: PageProps) {
                   <li key={item.href}>
                     <Link href={item.href} className="group flex gap-4 py-5">
                       <span className="h-16 w-20 shrink-0 overflow-hidden rounded-md border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
-                        <img
-                          src={item.bannerImage}
-                          alt=""
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-85"
-                        />
+                        {item.bannerImage && (
+                          <img
+                            src={item.bannerImage}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-85"
+                          />
+                        )}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span
