@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Features – Smart Tools for Better Conversations",
+  title: "WhatsApp Automation Features: Chatbot, Inbox & Campaigns",
   description:
-    "Explore AllChat’s key features, including AI-powered chat, automation, integrations, and security options designed to make your daily communication easier.",
+    "Explore AllChat features: a shared team inbox, bulk campaigns, drip sequences, a no-code chatbot builder, an AI agent, a WhatsApp shop and Google Sheets sync.",
 };
 
 export default function AboutLayout({

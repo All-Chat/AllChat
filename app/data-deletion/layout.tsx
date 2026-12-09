@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Data Deletion Request",
+  title: "Data Deletion Request | AllChat",
   description:
-    "how to request deletion of your data from AllChat. We explain the steps, timelines, and how we protect your privacy and account information.",
+    "How to ask AllChat to delete your account and personal data, what gets removed and how long the deletion takes.",
 };
 
 export default function AboutLayout({

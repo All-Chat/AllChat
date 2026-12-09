@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Pricing – Flexible Plans for Everyone",
+  title: "AllChat Pricing: WhatsApp API Plans from ₹999/Month",
   description:
-    "Compare AllChat pricing plans and choose the best option for you. From free to advanced features, find a simple, transparent plan that fits your needs.",
+    "Compare AllChat plans: Starter at ₹999/month, Growth at ₹2,999/month or a custom Enterprise plan. All plans include the team inbox, campaigns and automation tools.",
 };
 
 export default function AboutLayout({

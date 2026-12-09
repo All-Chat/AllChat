@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 // The docs page is a client component, so its metadata lives here.
 export const metadata: Metadata = {
-  title: "AllChat Docs – Guides & API Reference",
+  title: "AllChat Docs: WhatsApp API Guides & Setup Help",
   description:
-    "AllChat documentation: step-by-step guides and API reference for connecting WhatsApp, sending messages and templates, running campaigns and building automations.",
+    "Step-by-step guides to set up AllChat. Connect WhatsApp, run campaigns, build chatbots, manage templates, and use the REST API and webhooks.",
 };
 
 export default function DocsLayout({ children }: { children: React.ReactNode }) {

@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Acceptable Use Policy",
+  title: "Acceptable Use Policy | AllChat",
   description:
-    "Our Acceptable Use Policy to understand the rules for using our AI chat platform safely, responsibly, and in line with legal and ethical standards.",
+    "Rules for using AllChat responsibly, including opt-in messaging, banned content and spam prevention, in line with WhatsApp Business and Meta policies.",
 };
 
 export default function AboutLayout({

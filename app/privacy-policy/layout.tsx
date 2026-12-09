@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Privacy Policy",
+  title: "Privacy Policy | AllChat",
   description:
-    "Review AllChat’s Privacy Policy to see how we collect, use, and protect your personal data while you use our secure AI chat platform.",
+    "AllChat collects, uses, stores and protects your personal data and your customers' data when you use our WhatsApp Business platform.",
 };
 
 export default function AboutLayout({

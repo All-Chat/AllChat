@@ -7,8 +7,9 @@ import { getBlogSummaries } from '@/lib/blogData'
 export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: 'AllChat Blog',
-  description: 'Guides and articles on WhatsApp marketing, automation and customer engagement from the AllChat team.',
+  title: "Blog: WhatsApp Marketing & Automation Tips",
+  description:
+    "Practical guides on the WhatsApp Business API, pricing, chatbots, broadcast campaigns and team inboxes to help Indian businesses sell and support on WhatsApp.",
   // Blog pages are kept out of search results.
   robots: { index: false, follow: false },
 }

@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About AllChat – Our Mission and Story",
+  title: "About AllChat: WhatsApp Business Communication Platform",
   description:
-    "AllChat is building a secure, user-friendly AI chat platform to simplify communication, automate workflows, and support businesses of all sizes..",
+    "AllChat, by The Real Leads, gives businesses secure, reliable tools to manage conversations, automate workflows and grow on the WhatsApp Business Platform.",
 };
 
 export default function AboutLayout({

@@ -14,9 +14,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AllChat — WhatsApp Marketing & Automation Platform",
+  title: "AllChat: WhatsApp Business API, Chatbot & Marketing Tool",
   description:
-    "AllChat is a fast, secure AI chat platform that helps you automate conversations, support customers, and boost productivity with smart, easy-to-use tools.",
+    "Run WhatsApp campaigns, chatbots, an AI agent, a team inbox, a shop and appointment booking from one dashboard. Built on the official Meta Cloud API.",
   icons: {
     icon: "/icon.png",
     apple: "/icon.png",

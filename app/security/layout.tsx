@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Security",
+  title: "Security at AllChat: How We Protect Your Data",
   description:
-    "How AllChat protects your business and customer data: encryption in transit, access controls, secure WhatsApp Business API integration, monitoring and responsible disclosure.",
+    "AllChat keeps your WhatsApp conversations and customer data safe, with access controls, encryption and secure infrastructure on Meta's Cloud API.",
 };
 
 export default function SecurityLayout({

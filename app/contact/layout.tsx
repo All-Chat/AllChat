@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact AllChat – Get Support or Ask Questions",
+  title: "Contact AllChat: Book a Demo or Get Support",
   description:
-    "Need help with AllChat? Contact our team for support, partnership inquiries, or general questions and we’ll get back to you as quickly as possible.",
+    "Talk to the AllChat team about a product demo, pricing, technical support or partnerships. Email hello@allchat.in or send us a message, and we reply fast.",
 };
 
 export default function AboutLayout({

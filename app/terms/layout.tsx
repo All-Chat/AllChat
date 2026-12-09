@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Terms and Conditions",
+  title: "Terms of Service | AllChat",
   description:
-    "Read AllChat’s Terms and Conditions to understand your rights and responsibilities when using our AI-powered chat platform and related services.",
+    "The terms and conditions that govern your use of AllChat's WhatsApp Business platform, including accounts, billing, acceptable use and liability.",
 };
 
 export default function AboutLayout({

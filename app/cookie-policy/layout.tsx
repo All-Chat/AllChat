@@ -2,9 +2,9 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AllChat Cookie Policy",
+  title: "Cookie Policy | AllChat",
   description:
-    "Find out how AllChat uses cookies to improve your experience, remember your preferences, and keep our AI chat platform secure and reliable.",
+    "Find out which cookies AllChat uses, why we use them and how you can manage or turn off cookies in your browser.",
 };
 
 export default function AboutLayout({

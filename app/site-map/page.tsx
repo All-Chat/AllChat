@@ -4,9 +4,9 @@ import { Map, ArrowRight, FileText, Building2, Scale, Newspaper } from "lucide-r
 import { SITE_SECTIONS, getBlogLinks } from "@/lib/siteLinks";
 
 export const metadata: Metadata = {
-  title: "AllChat Sitemap",
+  title: "Sitemap | AllChat",
   description:
-    "Browse every page on the AllChat website: product features, pricing, docs, company pages, blog posts and legal policies, all in one place.",
+    "Browse every AllChat page in one place, including features, pricing, industry solutions, docs, blog posts and policies.",
 };
 
 // Re-render hourly so newly published blog posts show up.
