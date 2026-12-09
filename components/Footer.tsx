@@ -18,7 +18,7 @@ const cols = [
     links: [
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "Blog", href: "/blogs" },
+      { label: "Blog", href: "/blog" },
       { label: "The Real Leads", href: "https://www.therealleads.com/", external: true },
     ],
   },

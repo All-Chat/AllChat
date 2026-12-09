@@ -54,7 +54,10 @@ export async function generateMetadata({
         .slice(0, 155) ||
       '',
     alternates: {
-      canonical: (blog as any).canonicalUrl || `/blogs/${(blog as any).slug}`,
+      // Older posts may have a saved canonical URL that still uses /blogs/.
+      canonical:
+        ((blog as any).canonicalUrl as string | undefined)?.replace('/blogs/', '/blog/') ||
+        `/blog/${(blog as any).slug}`,
     },
   }
 }
@@ -96,7 +99,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
     writer: d.writer || undefined,
     bannerImage: d.bannerSrc,
     readingTime: d.readingTime || undefined,
-    href: `/blogs/${d.slug}`,
+    href: `/blog/${d.slug}`,
   }))
 
   const initial = (serializedBlog.writer || 'A').trim().charAt(0).toUpperCase()
@@ -127,7 +130,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
       <article className="bl-fade mx-auto w-full max-w-6xl px-4 pt-28 sm:px-8 sm:pt-32">
         {/* ------------------------------ back link ------------------------------ */}
         <Link
-          href="/blogs"
+          href="/blog"
           className="inline-flex items-center gap-2 text-sm font-medium text-[#5b6b66] transition-colors hover:text-[#075E54]"
         >
           <span aria-hidden="true">←</span>
@@ -183,7 +186,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
             <div className="mt-16 border-t border-[#0B1F1A]/10 pt-8">
               <Link
-                href="/blogs"
+                href="/blog"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#075E54] underline-offset-4 hover:underline"
               >
                 <span aria-hidden="true">←</span>
@@ -231,7 +234,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
               </ul>
 
               <Link
-                href="/blogs"
+                href="/blog"
                 className="mt-4 inline-flex items-center gap-2 border-b border-[#075E54]/30 pb-0.5 text-sm font-semibold text-[#075E54] transition-colors hover:border-[#075E54]"
               >
                 View all articles

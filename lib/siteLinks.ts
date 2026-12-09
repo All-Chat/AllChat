@@ -65,7 +65,7 @@ export const SITE_SECTIONS: SiteSection[] = [
     pages: [
       { label: "About", path: "/about", changeFrequency: "monthly", priority: 0.7 },
       { label: "Contact", path: "/contact", changeFrequency: "monthly", priority: 0.7 },
-      { label: "Blog", path: "/blogs", changeFrequency: "daily", priority: 0.8 },
+      { label: "Blog", path: "/blog", changeFrequency: "daily", priority: 0.8 },
     ],
   },
   {

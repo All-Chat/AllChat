@@ -6,7 +6,7 @@ export const revalidate = 3600;
 export async function GET() {
   const blogs = await getBlogLinks();
   const entries = blogs.map((b) => ({
-    loc: `${SITE_URL}/blogs/${b.slug}`,
+    loc: `${SITE_URL}/blog/${b.slug}`,
     lastmod: b.lastModified,
     changefreq: "monthly",
     priority: 0.6,

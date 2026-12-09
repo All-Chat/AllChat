@@ -113,7 +113,7 @@ export default async function BlogsPage() {
             {feature && (
               <section className="bl-fade py-12 sm:py-16">
                 <Link
-                  href={`/blogs/${feature.slug}`}
+                  href={`/blog/${feature.slug}`}
                   className="group grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14"
                 >
                   {feature.bannerImage && (
@@ -163,7 +163,7 @@ export default async function BlogsPage() {
                   {rest.map((blog) => (
                     <Link
                       key={blog._id}
-                      href={`/blogs/${blog.slug}`}
+                      href={`/blog/${blog.slug}`}
                       className="bl-fade group mb-12 block break-inside-avoid"
                     >
                       {blog.bannerImage && (

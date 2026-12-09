@@ -99,7 +99,7 @@ export default async function SiteMapPage() {
                 </div>
                 <ul className="grid md:grid-cols-2 gap-x-6 gap-y-1">
                   {blogs.map((b) => (
-                    <PageLink key={b.slug} href={`/blogs/${b.slug}`} label={b.title} />
+                    <PageLink key={b.slug} href={`/blog/${b.slug}`} label={b.title} />
                   ))}
                 </ul>
               </div>

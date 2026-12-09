@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
   // (e.g. http://192.168.1.128:3000). Without this, Next.js blocks them and the
   // page loads without JavaScript, so animations and buttons don't work.
   allowedDevOrigins: ["192.168.1.128", "192.168.*.*"],
+
+  // The blog moved from /blogs to /blog: send old links there permanently.
+  async redirects() {
+    return [
+      { source: "/blogs", destination: "/blog", permanent: true },
+      { source: "/blogs/:slug", destination: "/blog/:slug", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
