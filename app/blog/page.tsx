@@ -10,8 +10,7 @@ export const metadata: Metadata = {
   title: "Blog: WhatsApp Marketing & Automation Tips",
   description:
     "Practical guides on the WhatsApp Business API, pricing, chatbots, broadcast campaigns and team inboxes to help Indian businesses sell and support on WhatsApp.",
-  // Blog pages are kept out of search results.
-  robots: { index: false, follow: false },
+  alternates: { canonical: '/blog' },
 }
 
 

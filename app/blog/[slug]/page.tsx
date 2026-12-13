@@ -30,19 +30,15 @@ export async function generateMetadata({
   const { slug } = await params
   const blog = await getBlogBySlug(slug)
 
-  // Blog posts are kept out of search results.
-  const robots = { index: false, follow: false }
-
   if (!blog) {
     return {
       title: 'Blog Not Found',
       description: 'The blog you are looking for does not exist.',
-      robots,
+      robots: { index: false, follow: false },
     }
   }
 
   return {
-    robots,
     title: (blog as any).metaTitle || (blog as any).title,
     description:
       (blog as any).metaDescription ||
@@ -152,7 +148,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
           </h1>
 
           {serializedBlog.writer && (
-            <div className="mt-8 flex items-center justify-center gap-3">
+            <Link href="/author" className="group mt-8 flex items-center justify-center gap-3">
               <span
                 aria-hidden="true"
                 className="grid h-10 w-10 place-items-center rounded-full border border-[#075E54]/20 bg-[#075E54]/[0.06] text-sm font-semibold text-[#075E54]"
@@ -160,10 +156,10 @@ export default async function BlogDetailPage({ params }: PageProps) {
                 {initial}
               </span>
               <p className="text-left text-sm leading-tight">
-                <span className="block font-semibold text-[#0B1F1A]">{serializedBlog.writer}</span>
-                <span className="text-[#8a9893]">Author</span>
+                <span className="block font-semibold text-[#0B1F1A] group-hover:underline">{serializedBlog.writer}</span>
+                <span className="text-[#8a9893]">AllChat Editorial Team</span>
               </p>
-            </div>
+            </Link>
           )}
         </header>
 

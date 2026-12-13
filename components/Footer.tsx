@@ -19,6 +19,7 @@ const cols = [
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
       { label: "Blog", href: "/blog" },
+      { label: "Authors", href: "/author" },
       { label: "The Real Leads", href: "https://www.therealleads.com/", external: true },
     ],
   },

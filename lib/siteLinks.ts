@@ -8,7 +8,7 @@ export const SITE_URL = "https://www.allchat.in";
 
 // Last time the static pages changed. Update this when you edit or add a page,
 // so search engines see a real <lastmod> instead of "now" on every request.
-export const PAGES_LAST_MODIFIED = new Date("2026-12-08T00:00:00Z");
+export const PAGES_LAST_MODIFIED = new Date("2026-12-13T00:00:00Z");
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -66,6 +66,7 @@ export const SITE_SECTIONS: SiteSection[] = [
       { label: "About", path: "/about", changeFrequency: "monthly", priority: 0.7 },
       { label: "Contact", path: "/contact", changeFrequency: "monthly", priority: 0.7 },
       { label: "Blog", path: "/blog", changeFrequency: "daily", priority: 0.8 },
+      { label: "Authors", path: "/author", changeFrequency: "monthly", priority: 0.5 },
     ],
   },
   {
