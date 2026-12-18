@@ -94,7 +94,7 @@ export default async function SiteMapPage() {
                   <div className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center">
                     <Newspaper className="w-5 h-5 text-[#075E54]" />
                   </div>
-                  <h2 className="text-xl md:text-2xl font-bold text-[#0B1F1A] tracking-tight">Blog Posts</h2>
+                  <h2 className="text-xl md:text-2xl font-bold text-[#0B1F1A] tracking-tight">Blog</h2>
                   <span className="text-xs font-medium text-gray-500 bg-[#FAFEFB] border border-gray-100 px-2.5 py-1 rounded-full">{blogs.length}</span>
                 </div>
                 <ul className="grid md:grid-cols-2 gap-x-6 gap-y-1">

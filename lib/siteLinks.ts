@@ -1,5 +1,5 @@
 // Single source for the site's public pages.
-// Used by the XML sitemaps (app/sitemap.xml, app/sitemap-pages.xml, app/sitemap-blogs.xml)
+// Used by the XML sitemaps (app/sitemap.xml, app/sitemap-pages.xml, app/sitemap-blog.xml)
 // and the HTML sitemap (app/site-map/page.tsx).
 import { connectDB } from "@/lib/mongodb";
 import Blog from "@/models/Blog";

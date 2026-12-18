@@ -6,5 +6,5 @@ export function revalidateBlogPages() {
   revalidatePath("/blog", "layout"); // /blog and every /blog/<slug>
   revalidatePath("/site-map");
   revalidatePath("/sitemap.xml");
-  revalidatePath("/sitemap-blogs.xml");
+  revalidatePath("/sitemap-blog.xml");
 }

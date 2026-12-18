@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/blogs", destination: "/blog", permanent: true },
       { source: "/blogs/:slug", destination: "/blog/:slug", permanent: true },
+      { source: "/sitemap-blogs.xml", destination: "/sitemap-blog.xml", permanent: true },
     ];
   },
 };

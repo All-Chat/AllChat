@@ -1,6 +1,6 @@
 import { SITE_URL, getBlogLinks, urlsetXml, xmlResponse } from "@/lib/siteLinks";
 
-// https://www.allchat.in/sitemap-blogs.xml — every blog post, read from MongoDB.
+// https://www.allchat.in/sitemap-blog.xml — every blog post, read from MongoDB.
 export const revalidate = 3600;
 
 export async function GET() {

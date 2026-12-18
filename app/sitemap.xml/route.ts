@@ -1,6 +1,6 @@
 import { PAGES_LAST_MODIFIED, SITE_URL, getBlogLinks, sitemapIndexXml, xmlResponse } from "@/lib/siteLinks";
 
-// https://www.allchat.in/sitemap.xml — sitemap index pointing to the pages and blogs sitemaps.
+// https://www.allchat.in/sitemap.xml — sitemap index pointing to the pages and blog sitemaps.
 export const revalidate = 3600;
 
 export async function GET() {
@@ -13,7 +13,7 @@ export async function GET() {
   return xmlResponse(
     sitemapIndexXml([
       { loc: `${SITE_URL}/sitemap-pages.xml`, lastmod: PAGES_LAST_MODIFIED },
-      { loc: `${SITE_URL}/sitemap-blogs.xml`, lastmod: blogs.length ? latestBlog : PAGES_LAST_MODIFIED },
+      { loc: `${SITE_URL}/sitemap-blog.xml`, lastmod: blogs.length ? latestBlog : PAGES_LAST_MODIFIED },
     ])
   );
 }
