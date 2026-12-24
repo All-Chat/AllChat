@@ -4,6 +4,8 @@
 
 import { useRef, useEffect, useState } from 'react'
 import { BLOG_CANVAS_WIDTH, anchorFreeImages, blogProseCss, freeImagesBottom } from '@/lib/blogCanvas'
+import { createButtonRow, insertButtonRow, readButtonRow, type BlogButton } from '@/lib/blogButton'
+import BlogButtonDialog from '@/components/BlogButtonDialog'
 
 interface RichTextEditorProps {
   isOpen: boolean
@@ -26,6 +28,10 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
   // ✅ NEW: HTML Code Mode State
   const [isHtmlMode, setIsHtmlMode] = useState(false)
   const [rawHtml, setRawHtml] = useState('')
+
+  // Add / edit button dialog: `row` is the button being edited (null = new one)
+  const [buttonDialog, setButtonDialog] = useState<{ row: HTMLElement | null } | null>(null)
+  const buttonRange = useRef<Range | null>(null)
 
   useEffect(() => {
     if (isOpen && editorRef.current) {
@@ -187,7 +193,49 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
     }
   }
 
+  const openButtonDialog = (row: HTMLElement | null) => {
+    // typing in the dialog moves the cursor out of the text, so remember it
+    const selection = window.getSelection()
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null
+    if (range && editorRef.current?.contains(range.endContainer)) buttonRange.current = range.cloneRange()
+    // otherwise Backspace in the dialog would delete the selected image
+    setImgState({ target: null, rotation: 0 })
+    setButtonDialog({ row })
+  }
+
+  // Close the dialog and put the cursor back where it was in the text
+  const closeButtonDialog = () => {
+    setButtonDialog(null)
+    const range = buttonRange.current
+    if (!range || !editorRef.current?.contains(range.endContainer)) return
+    editorRef.current.focus({ preventScroll: true })
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+  }
+
+  const submitButton = (button: BlogButton) => {
+    if (!editorRef.current) return
+    const row = createButtonRow(button)
+    if (buttonDialog?.row) {
+      buttonDialog.row.replaceWith(row)
+    } else {
+      insertButtonRow(editorRef.current, row, buttonRange.current)
+      const after = document.createRange()
+      after.setStartAfter(row)
+      buttonRange.current = after
+    }
+    closeButtonDialog()
+    row.scrollIntoView({ block: 'nearest' })
+  }
+
   const handleEditorClick = (e: React.MouseEvent) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.blog-btn-row')
+    if (row && (e.target as HTMLElement).closest('.blog-btn')) {
+      e.preventDefault() // edit the button instead of following its link
+      openButtonDialog(row)
+      return
+    }
     if (e.target === editorRef.current) {
       setImgState({ target: null, rotation: 0 })
     }
@@ -476,6 +524,14 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
               <span className="text-[10px] mt-1 font-medium">Link</span>
             </button>
 
+            <button
+              onClick={() => openButtonDialog(null)}
+              className="w-20 h-12 flex flex-col items-center justify-center text-gray-500 hover:text-[#075E54] hover:bg-[#f0f2f5] rounded-lg transition" title="Add Button"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><rect x="2" y="7" width="20" height="10" rx="3" /><path strokeLinecap="round" d="M8 12h8" /></svg>
+              <span className="text-[10px] mt-1 font-medium">Button</span>
+            </button>
+
             <label title="Upload Image" className="w-20 h-12 flex flex-col items-center justify-center text-gray-500 hover:text-[#075E54] hover:bg-[#f0f2f5] rounded-lg transition cursor-pointer relative">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
               <span className="text-[10px] mt-1 font-medium">Image</span>
@@ -561,6 +617,18 @@ export default function RichTextEditor({ isOpen, onClose, content, setContent }:
               </div>
             )}
           </div>
+        )}
+
+        {buttonDialog && !isHtmlMode && (
+          <BlogButtonDialog
+            initial={buttonDialog.row ? readButtonRow(buttonDialog.row) : null}
+            onSubmit={submitButton}
+            onRemove={() => {
+              buttonDialog.row?.remove()
+              closeButtonDialog()
+            }}
+            onClose={closeButtonDialog}
+          />
         )}
 
         {/* Floating Image Resize & Rotate Handles */}
