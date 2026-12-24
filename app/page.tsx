@@ -476,9 +476,34 @@ const FAQS = [
   { q: "Are WhatsApp charges included?", a: "Meta's WhatsApp conversation charges are billed separately from your AllChat plan and deducted from your balance. Every charge appears in Transactions." },
 ];
 
+// Not imported from lib/siteLinks: that file loads the database code, which
+// cannot run in this browser-side page.
+const SITE_URL = "https://www.allchat.in";
+
+// Tells Google the site name and which logo belongs to AllChat.
+const siteSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "AllChat",
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/allchat-logo.png`,
+    },
+    {
+      "@type": "WebSite",
+      name: "AllChat",
+      url: `${SITE_URL}/`,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export default function HomePage() {
   return (
     <div className="overflow-x-clip text-[#06231a]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }} />
       <Hero />
       <Ticker />
       <Statement />

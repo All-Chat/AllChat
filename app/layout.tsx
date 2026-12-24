@@ -17,10 +17,8 @@ export const metadata: Metadata = {
   title: "AllChat: WhatsApp Business API, Chatbot & Marketing Tool",
   description:
     "Run WhatsApp campaigns, chatbots, an AI agent, a team inbox, a shop and appointment booking from one dashboard. Built on the official Meta Cloud API.",
-  icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
-  },
+  // Icons come from app/favicon.ico, app/icon.png and app/apple-icon.png.
+  // Keep them square: Google ignores non-square icons in search results.
 };
 
 export default function RootLayout({
