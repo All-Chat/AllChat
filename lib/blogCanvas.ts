@@ -121,6 +121,34 @@ export const blogProseCss = `
   text-underline-offset: 3px;
 }
 .blog-prose a:hover { text-decoration-color: #075E54; }
+
+/* buttons added with the Content Studio "Button" tool (lib/blogButton.ts) */
+.blog-prose p.blog-btn-row { margin: 1.8em 0 !important; text-align: center; }
+.blog-prose p.blog-btn-row:only-child { margin: 0 !important; }
+.blog-prose .blog-btn-row[data-align="left"] { text-align: left; }
+.blog-prose .blog-btn-row[data-align="right"] { text-align: right; }
+.blog-prose .blog-btn-row .blog-btn {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.75em 1.7em;
+  border: 2px solid var(--btn-bg, #075E54);
+  border-radius: 10px;
+  background: var(--btn-bg, #075E54);
+  color: var(--btn-fg, #ffffff);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  transition: filter 0.2s;
+}
+.blog-prose .blog-btn-row .blog-btn:hover { filter: brightness(0.92); }
+.blog-prose .blog-btn-row .blog-btn:focus-visible { outline: 3px solid var(--btn-bg, #075E54); outline-offset: 3px; }
+.blog-prose .blog-btn-row .blog-btn[data-variant="outline"] { background: transparent; color: var(--btn-bg, #075E54); }
+.blog-prose .blog-btn-row .blog-btn[data-size="small"] { font-size: 14px; padding: 0.55em 1.3em; }
+.blog-prose .blog-btn-row .blog-btn[data-size="large"] { font-size: 19px; padding: 0.85em 2.1em; }
+.blog-prose .blog-btn-row .blog-btn[data-size="full"] { display: block; width: 100%; }
 .blog-prose code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
   font-size: 0.88em;
