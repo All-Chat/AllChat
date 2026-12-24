@@ -11,7 +11,8 @@ export function middleware(req: NextRequest) {
   // If NOT www → redirect to www
   if (!isLocal && !hostname.startsWith("www.")) {
     return NextResponse.redirect(
-      new URL(`https://www.${hostname}${url.pathname}${url.search}`)
+      new URL(`https://www.${hostname}${url.pathname}${url.search}`),
+      308 // permanent, so search engines treat www as the main address
     );
   }
 

@@ -14,6 +14,10 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.allchat.in"),
+  // "./" resolves to the current page's own path, so every page gets its own
+  // canonical URL unless it sets one itself (blog posts do).
+  alternates: { canonical: "./" },
   title: "AllChat: WhatsApp Business API, Chatbot & Marketing Tool",
   description:
     "Run WhatsApp campaigns, chatbots, an AI agent, a team inbox, a shop and appointment booking from one dashboard. Built on the official Meta Cloud API.",
