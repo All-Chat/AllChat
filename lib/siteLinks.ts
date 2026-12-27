@@ -8,7 +8,7 @@ export const SITE_URL = "https://www.allchat.in";
 
 // Last time the static pages changed. Update this when you edit or add a page,
 // so search engines see a real <lastmod> instead of "now" on every request.
-export const PAGES_LAST_MODIFIED = new Date("2026-12-13T00:00:00Z");
+export const PAGES_LAST_MODIFIED = new Date("2026-12-27T00:00:00Z");
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -54,10 +54,15 @@ export const SITE_SECTIONS: SiteSection[] = [
     title: "Main",
     pages: [
       { label: "Home", path: "/", changeFrequency: "weekly", priority: 1 },
-      { label: "Features", path: "/features", changeFrequency: "monthly", priority: 0.9 },
-      { label: "Pricing", path: "/pricing", changeFrequency: "monthly", priority: 0.9 },
+      { label: "Our Services", path: "/services", changeFrequency: "monthly", priority: 0.9 },
+      { label: "AllChat", path: "/allchat", changeFrequency: "monthly", priority: 0.9 },
+      { label: "AllChat GMB", path: "/gmb", changeFrequency: "monthly", priority: 0.9 },
+      { label: "AllChat Features", path: "/features", changeFrequency: "monthly", priority: 0.9 },
+      { label: "AllChat Pricing", path: "/pricing", changeFrequency: "monthly", priority: 0.9 },
+      { label: "AllChat GMB Pricing", path: "/pricing/gmb", changeFrequency: "monthly", priority: 0.9 },
       { label: "Automotive", path: "/automotive", changeFrequency: "monthly", priority: 0.8 },
-      { label: "Docs", path: "/docs", changeFrequency: "weekly", priority: 0.8 },
+      { label: "AllChat Docs", path: "/docs", changeFrequency: "weekly", priority: 0.8 },
+      { label: "AllChat GMB Docs", path: "/docs/gmb", changeFrequency: "weekly", priority: 0.8 },
     ],
   },
   {

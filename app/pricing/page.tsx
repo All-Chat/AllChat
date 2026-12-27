@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, Info, Mail, Minus, Sparkles } from "lucide-react";
 import { EASE, Magnetic, Reveal, SectionHead, SpotCard, Stagger } from "@/components/site/motion";
+import { ProductSwitch } from "@/components/site/ProductSwitch";
 import { CTABand, FAQList, PageHero } from "@/components/site/ui";
 
 type Plan = {
@@ -133,10 +134,12 @@ export default function PricingPage() {
   return (
     <div className="overflow-x-clip bg-[#fbfbf8] text-[#06231a]">
       <PageHero
-        eyebrow="Pricing"
+        eyebrow="AllChat pricing"
         lines={["Simple pricing.", <span key="g" className="s-grad">Serious results.</span>]}
         sub="Pick a plan that fits your team today and upgrade as you grow. WhatsApp conversation charges are set by Meta and billed separately."
-      />
+      >
+        <div className="mt-9"><ProductSwitch base="/pricing" current="allchat" /></div>
+      </PageHero>
 
       <section className="px-5 pb-20 sm:pb-28">
         <div className="mx-auto grid max-w-xl grid-cols-1 items-stretch gap-6 lg:max-w-7xl lg:grid-cols-3 lg:gap-6">
