@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Plus } from "lucide-react";
 import { EASE, Eyebrow, LineReveal, Magnetic, Reveal } from "./motion";
 
@@ -114,31 +114,30 @@ export function FAQList({ items, dark = false }: { items: { q: string; a: ReactN
         const isOpen = open === i;
         return (
           <div key={f.q}>
-            <button onClick={() => setOpen(isOpen ? null : i)} className="group flex w-full items-center justify-between gap-6 py-6 text-left">
-              <span className={`text-lg font-semibold transition-colors sm:text-xl ${dark ? "text-white" : isOpen ? "text-[#075e54]" : "text-[#06231a] group-hover:text-[#128c7e]"}`}>
-                {f.q}
-              </span>
-              <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
-                  isOpen ? "rotate-45 border-[#25d366] bg-[#25d366] text-white" : "border-black/10 text-[#075e54] group-hover:border-[#25d366]"
-                }`}
-              >
-                <Plus className="h-4 w-4" />
-              </span>
-            </button>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.45, ease: EASE }}
-                  className="overflow-hidden"
+            <h3>
+              <button aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)} className="group flex w-full items-center justify-between gap-6 py-6 text-left">
+                <span className={`text-lg font-semibold transition-colors sm:text-xl ${dark ? "text-white" : isOpen ? "text-[#075e54]" : "text-[#06231a] group-hover:text-[#128c7e]"}`}>
+                  {f.q}
+                </span>
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
+                    isOpen ? "rotate-45 border-[#25d366] bg-[#25d366] text-white" : "border-black/10 text-[#075e54] group-hover:border-[#25d366]"
+                  }`}
                 >
-                  <div className="max-w-3xl pb-7 text-[16px] leading-relaxed text-[#4b6358]">{f.a}</div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  <Plus className="h-4 w-4" />
+                </span>
+              </button>
+            </h3>
+            {/* A closed answer stays in the page, so Google can read it */}
+            <motion.div
+              inert={!isOpen}
+              initial={false}
+              animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              className="overflow-hidden"
+            >
+              <div className="max-w-3xl pb-7 text-[16px] leading-relaxed text-[#4b6358]">{f.a}</div>
+            </motion.div>
           </div>
         );
       })}

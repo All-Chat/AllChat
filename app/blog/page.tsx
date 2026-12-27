@@ -1,6 +1,7 @@
-/* eslint-disable @next/next/no-img-element, @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import BlogImage from '@/components/BlogImage'
 import { getBlogSummaries } from '@/lib/blogData'
 
 // Cached and re-rendered at most every 5 minutes (and immediately when a blog is saved).
@@ -117,7 +118,9 @@ export default async function BlogsPage() {
                 >
                   {feature.bannerImage && (
                     <div className="overflow-hidden rounded-xl border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
-                      <img
+                      <BlogImage
+                        first
+                        sizes="(min-width: 1152px) 630px, 100vw"
                         src={feature.bannerImage}
                         alt={feature.title}
                         className="block h-auto w-full transition-opacity duration-300 group-hover:opacity-90"
@@ -167,10 +170,10 @@ export default async function BlogsPage() {
                     >
                       {blog.bannerImage && (
                         <div className="overflow-hidden rounded-lg border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
-                          <img
+                          <BlogImage
+                            sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw"
                             src={blog.bannerImage}
                             alt={blog.title}
-                            loading="lazy"
                             className="block h-auto w-full transition-opacity duration-300 group-hover:opacity-90"
                           />
                         </div>

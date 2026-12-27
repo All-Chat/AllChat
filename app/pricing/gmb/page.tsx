@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GmbPlans } from "@/components/site/GmbPlans";
 import { SectionHead } from "@/components/site/motion";
+import { JsonLd, SITE } from "@/components/JsonLd";
 import { ProductSwitch } from "@/components/site/ProductSwitch";
 import { CTABand, FAQList, GMB_SIGNUP_URL, PageHero } from "@/components/site/ui";
 import { getOffer } from "@/lib/gmbOffer";
@@ -45,6 +46,12 @@ export default async function GmbPricingPage() {
   const plans = offer?.plans ?? [];
   return (
     <div className="overflow-x-clip bg-[#fbfafd] text-[#332e49]">
+      {plans.length > 0 && (
+        <JsonLd data={{
+          "@type": "Service", name: "AllChat GMB", serviceType: "Google Business Profile management tool", url: `${SITE}/pricing/gmb`, areaServed: "IN", provider: { "@id": `${SITE}/#organization`, "@type": "Organization", name: "AllChat" },
+          offers: plans.map((p) => ({ "@type": "Offer", name: p.name, url: `${SITE}/pricing/gmb`, priceSpecification: { "@type": "UnitPriceSpecification", price: p.price, priceCurrency: "INR", referenceQuantity: { "@type": "QuantitativeValue", value: p.days, unitCode: "DAY" } } })),
+        }} />
+      )}
       <PageHero
         eyebrow="AllChat GMB pricing"
         lines={["One shop or many.", <span key="g" className="text-[#67599c]">Pick your plan.</span>]}

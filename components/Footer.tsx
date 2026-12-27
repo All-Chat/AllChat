@@ -105,7 +105,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">
             {cols.map((c) => (
               <div key={c.title}>
-                <h4 className="mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[#25d366]">{c.title}</h4>
+                <h3 className="mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[#25d366]">{c.title}</h3>
                 <ul className="space-y-3">
                   {c.links.map((l) => (
                     <li key={l.label}>

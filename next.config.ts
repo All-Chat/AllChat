@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // page loads without JavaScript, so animations and buttons don't work.
   allowedDevOrigins: ["192.168.1.128", "192.168.*.*"],
 
+  // Blog pictures have ?v=... in their address
+  images: { localPatterns: [{ pathname: "/blog-banner/**" }, { pathname: "/**", search: "" }] },
+
   // The blog moved from /blogs to /blog: send old links there permanently.
   async redirects() {
     return [

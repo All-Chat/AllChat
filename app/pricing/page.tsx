@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check, Info, Mail, Minus, Sparkles } from "lucide-react";
 import { EASE, Magnetic, Reveal, SectionHead, SpotCard, Stagger } from "@/components/site/motion";
 import { ProductSwitch } from "@/components/site/ProductSwitch";
+import { JsonLd, SITE } from "@/components/JsonLd";
 import { CTABand, FAQList, PageHero } from "@/components/site/ui";
 
 type Plan = {
@@ -48,6 +49,12 @@ const PLANS: Plan[] = [
     features: ["Unlimited Team Members*", "Multiple WhatsApp Numbers", "Advanced User Roles", "API Access", "Webhooks", "Dedicated Account Manager", "Priority Support", "Custom Integrations"],
   },
 ];
+
+/** The plans with a fixed price, for search engines */
+const SCHEMA = {
+  "@type": "Service", name: "AllChat", serviceType: "WhatsApp Business platform", url: `${SITE}/pricing`, areaServed: "IN", provider: { "@id": `${SITE}/#organization`, "@type": "Organization", name: "AllChat" },
+  offers: PLANS.filter((p) => /\d/.test(p.price)).map((p) => ({ "@type": "Offer", name: p.name, description: p.desc2, url: `${SITE}/pricing`, priceSpecification: { "@type": "UnitPriceSpecification", price: Number(p.price.replace(/\D/g, "")), priceCurrency: "INR", unitText: "month" } })),
+};
 
 const COMPARE: [string, boolean | string, boolean | string, boolean | string][] = [
   ["Shared Team Inbox", true, true, true],
@@ -133,6 +140,7 @@ function PlanCard({ p, i }: { p: Plan; i: number }) {
 export default function PricingPage() {
   return (
     <div className="overflow-x-clip bg-[#fbfbf8] text-[#06231a]">
+      <JsonLd data={SCHEMA} />
       <PageHero
         eyebrow="AllChat pricing"
         lines={["Simple pricing.", <span key="g" className="s-grad">Serious results.</span>]}
