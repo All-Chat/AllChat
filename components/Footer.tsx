@@ -6,11 +6,17 @@ const cols = [
   {
     title: "Product",
     links: [
-      { label: "Features", href: "/features" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Documentation", href: "/docs" },
+      { label: "Our services", href: "/services" },
+      { label: "AllChat", href: "/allchat" },
+      { label: "AllChat features", href: "/features" },
+      { label: "AllChat GMB", href: "/gmb" },
+      { label: "AllChat pricing", href: "/pricing" },
+      { label: "AllChat GMB pricing", href: "/pricing/gmb" },
+      { label: "AllChat guides", href: "/docs" },
+      { label: "AllChat GMB guides", href: "/docs/gmb" },
       { label: "For Automotive", href: "/automotive" },
-      { label: "Open Dashboard", href: "https://app.allchat.in/", external: true },
+      { label: "Open AllChat", href: "https://app.allchat.in/", external: true },
+      { label: "Open AllChat GMB", href: "https://gmb.allchat.in/", external: true },
     ],
   },
   {
@@ -63,7 +69,7 @@ export default function Footer() {
           <div className="lg:col-span-5">
             <Image src="/logo_black.svg" alt="AllChat" width={180} height={50} className="h-10 w-auto" />
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/55">
-              The all-in-one WhatsApp Business platform: live chat, campaigns, drip sequences, AI agents, commerce and automation in one place.
+              AllChat for WhatsApp: live chat, campaigns, AI agents and a shop. AllChat GMB for Google: reviews, posts, ranking and bookings.
             </p>
             <a
               href="mailto:hello@allchat.in"

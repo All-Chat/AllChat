@@ -12,7 +12,7 @@ const WHAT_WE_DO = [
   "Run campaigns and drip sequences that reach customers at the right time.",
   "Sell through a WhatsApp shop and take bookings in chat.",
   "Track leads, appointments and team performance with reports.",
-  "Support business communication at scale.",
+  "Look after reviews, posts and ranking on Google with AllChat GMB.",
 ];
 
 const VALUES = [
@@ -37,7 +37,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About AllChat"
         lines={["Business communication.", <span key="g" className="s-grad">Simplified.</span>]}
-        sub="AllChat is a modern business communication platform developed and operated by The Real Leads. We help businesses manage conversations, automate workflows and collaborate as a team on the WhatsApp Business Platform."
+        sub="AllChat is a modern business communication platform developed and operated by The Real Leads. We help businesses manage conversations, automate workflows and collaborate as a team on the WhatsApp Business Platform. With AllChat GMB, we also help them look after their Google Business Profile."
       />
 
       <section className="s-dark relative overflow-hidden px-5 py-24 sm:py-40">

@@ -751,5 +751,3 @@ export const GROUPS: Group[] = [
     ],
   },
 ];
-
-export const ALL_ARTICLES = GROUPS.flatMap((g) => g.articles.map((a) => ({ ...a, group: g.title, groupId: g.id })));

@@ -18,9 +18,9 @@ export const metadata: Metadata = {
   // "./" resolves to the current page's own path, so every page gets its own
   // canonical URL unless it sets one itself (blog posts do).
   alternates: { canonical: "./" },
-  title: "AllChat: WhatsApp Business API, Chatbot & Marketing Tool",
+  title: "AllChat: WhatsApp Marketing & Google Business Tools",
   description:
-    "Run WhatsApp campaigns, chatbots, an AI agent, a team inbox, a shop and appointment booking from one dashboard. Built on the official Meta Cloud API.",
+    "AllChat runs your WhatsApp chats, campaigns and chatbots. AllChat GMB manages your Google reviews, posts and ranking. Check your Google business for free.",
   // Icons come from app/favicon.ico, app/icon.png and app/apple-icon.png.
   // Keep them square: Google ignores non-square icons in search results.
 };

@@ -8,7 +8,7 @@ import { PageHero, WhatsAppIcon } from "@/components/site/ui";
 
 type Form = { fullName: string; companyName: string; email: string; phone: string; subject: string; message: string };
 const EMPTY: Form = { fullName: "", companyName: "", email: "", phone: "", subject: "", message: "" };
-const TOPICS = ["Product Demo", "Sales Enquiries", "Technical Support", "Account Assistance", "Business Partnerships"];
+const TOPICS = ["Product Demo", "AllChat GMB", "Sales Enquiries", "Technical Support", "Account Assistance", "Business Partnerships"];
 
 export default function ContactPage() {
   const [form, setForm] = useState<Form>(EMPTY);
