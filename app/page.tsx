@@ -130,6 +130,9 @@ const siteSchema = {
       name: "AllChat",
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/allchat-logo.png`,
+      email: "hello@allchat.in",
+      parentOrganization: { "@type": "Organization", name: "The Real Leads", url: "https://www.therealleads.com/" },
+      sameAs: ["https://x.com/allchatofficial", "https://www.linkedin.com/company/132703929/", "https://www.facebook.com/allchatindia", "https://www.instagram.com/allchatofficial/"],
     },
     {
       "@type": "WebSite",

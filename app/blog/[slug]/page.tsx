@@ -1,9 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @next/next/no-img-element */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import BlogContent from '@/components/BlogContent'
+import BlogImage from '@/components/BlogImage'
+import { JsonLd, SITE } from '@/components/JsonLd'
+import { Trail } from '@/components/Trail'
 import { getBlogBySlug, getBlogSummaries } from '@/lib/blogData'
+import { describesArticle, dropDeadLinks } from '@/lib/blogLinks'
 
 // Cached and re-rendered at most every 5 minutes (and immediately when a blog is
 // saved in /create-blog). Was force-dynamic, which hit MongoDB on every visit and let
@@ -38,8 +42,15 @@ export async function generateMetadata({
     }
   }
 
+  const title = (blog as any).metaTitle || (blog as any).title, day = (d: unknown) => (d ? new Date(d as string).toISOString() : undefined)
+
   return {
-    title: (blog as any).metaTitle || (blog as any).title,
+    title,
+    openGraph: {
+      type: 'article', siteName: 'AllChat', locale: 'en_IN', url: `/blog/${(blog as any).slug}`,
+      publishedTime: day((blog as any).createdAt), modifiedTime: day((blog as any).updatedAt),
+      images: [{ url: (blog as any).bannerSrc || '/opengraph-image', alt: title }],
+    },
     description:
       (blog as any).metaDescription ||
       String((blog as any).content || '')
@@ -88,7 +99,9 @@ export default async function BlogDetailPage({ params }: PageProps) {
   }
 
   /* "More articles" rail — latest posts excluding the current one */
-  const moreDocs = await getBlogSummaries({ excludeSlug: slug, limit: 5 })
+  const allDocs = await getBlogSummaries()
+  const moreDocs = allDocs.filter((d) => d.slug !== slug).slice(0, 5)
+  const content = dropDeadLinks(String(blog.content || ''), new Set(allDocs.map((d) => d.slug)))
 
   const moreBlogs = moreDocs.map((d) => ({
     title: d.title,
@@ -118,6 +131,22 @@ export default async function BlogDetailPage({ params }: PageProps) {
               .replace(/^\s*<script[^>]*>/i, '')
               .replace(/<\/script>\s*$/i, '')
               .trim(),
+          }}
+        />
+      )}
+
+      <Trail names={{ '/blog': 'Blog' }} last={blog.title} />
+      {!describesArticle(String(blog.schemaMarkup || '')) && (
+        <JsonLd
+          data={{
+            '@type': 'BlogPosting',
+            headline: blog.title,
+            mainEntityOfPage: `${SITE}/blog/${blog.slug}`,
+            image: blog.bannerSrc ? new URL(blog.bannerSrc, SITE).href : `${SITE}/opengraph-image`,
+            datePublished: blog.createdAt,
+            dateModified: blog.updatedAt || blog.createdAt,
+            author: { '@type': 'Organization', name: blog.writer || 'AllChat Editorial Team', url: `${SITE}/author` },
+            publisher: { '@type': 'Organization', name: 'AllChat', logo: { '@type': 'ImageObject', url: `${SITE}/allchat-logo.png` } },
           }}
         />
       )}
@@ -166,7 +195,9 @@ export default async function BlogDetailPage({ params }: PageProps) {
         {/* -------------------------------- banner -------------------------------- */}
         {serializedBlog.bannerSrc && (
           <figure className="mt-10 overflow-hidden rounded-xl border border-[#0B1F1A]/[0.08] bg-[#eef1ee] sm:mt-14">
-            <img
+            <BlogImage
+              first
+              sizes="(min-width: 1152px) 1088px, 100vw"
               src={serializedBlog.bannerSrc}
               alt={serializedBlog.title}
               className="block h-auto w-full"
@@ -178,7 +209,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
         <div className="mt-12 flex flex-col gap-16 sm:mt-16 xl:flex-row xl:items-start xl:justify-between xl:gap-12">
           {/* 44rem = 704px — the same width as the Content Studio canvas */}
           <div className="mx-auto w-full min-w-0 max-w-[44rem] xl:mx-0 xl:w-[44rem] xl:flex-none">
-            <BlogContent content={serializedBlog.content} />
+            <BlogContent content={content} />
 
             <div className="mt-16 border-t border-[#0B1F1A]/10 pt-8">
               <Link
@@ -206,10 +237,10 @@ export default async function BlogDetailPage({ params }: PageProps) {
                     <Link href={item.href} className="group flex gap-4 py-5">
                       <span className="h-16 w-20 shrink-0 overflow-hidden rounded-md border border-[#0B1F1A]/[0.08] bg-[#eef1ee]">
                         {item.bannerImage && (
-                          <img
+                          <BlogImage
+                            sizes="80px"
                             src={item.bannerImage}
                             alt=""
-                            loading="lazy"
                             className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-85"
                           />
                         )}

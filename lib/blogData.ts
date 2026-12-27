@@ -24,13 +24,9 @@ function bannerSrcFor(id: string, banner: string, updatedAt?: Date | string) {
 }
 
 // Latest posts without their content or image data.
-// `excludeSlug` and `limit` are used for the "More articles" rail.
-export async function getBlogSummaries(opts: { excludeSlug?: string; limit?: number } = {}): Promise<BlogSummary[]> {
+export async function getBlogSummaries(): Promise<BlogSummary[]> {
   await connectDB();
-  const pipeline: any[] = [];
-  if (opts.excludeSlug) pipeline.push({ $match: { slug: { $ne: opts.excludeSlug } } });
-  pipeline.push({ $sort: { createdAt: -1 } });
-  if (opts.limit) pipeline.push({ $limit: opts.limit });
+  const pipeline: any[] = [{ $sort: { createdAt: -1 } }];
   pipeline.push({
     $project: {
       slug: 1, title: 1, writer: 1, readingTime: 1, createdAt: 1, updatedAt: 1,
