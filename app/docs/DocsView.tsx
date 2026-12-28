@@ -15,6 +15,7 @@ import {
   FileSpreadsheet,
   Hash,
   Kanban,
+  LayoutTemplate,
   Lightbulb,
   MapPinned,
   Megaphone,
@@ -22,6 +23,7 @@ import {
   MessageCircle,
   Rocket,
   Search,
+  Share2,
   ShoppingBag,
   Store,
   Users,
@@ -43,8 +45,8 @@ const DOCS = {
     name: "AllChat",
     groups: GROUPS,
     articles: flatten(GROUPS),
-    sub: "Step-by-step guides for every part of AllChat, from connecting WhatsApp to the REST API.",
-    placeholder: "Search the docs: campaigns, AI agent, API…",
+    sub: "Step-by-step guides for every part of AllChat, from connecting WhatsApp to flows, ads and the REST API.",
+    placeholder: "Search the docs: carousel, tickets, API…",
     dashboard: DASHBOARD_URL,
   },
   gmb: {
@@ -71,6 +73,8 @@ const ICONS: Record<string, typeof Rocket> = {
   wallet: Wallet,
   store: Store,
   map: MapPinned,
+  template: LayoutTemplate,
+  share: Share2,
 };
 
 /** Renders **bold** and `code` inside plain strings. */
