@@ -4,7 +4,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, Clock, Globe, Mail, Send } from "lucide-react";
 import { EASE, Reveal, SpotCard } from "@/components/site/motion";
-import { PageHero, WhatsAppIcon } from "@/components/site/ui";
+import { DASHBOARD_URL, GMB_URL, PageHero, WhatsAppIcon } from "@/components/site/ui";
 
 type Form = { fullName: string; companyName: string; email: string; phone: string; subject: string; message: string };
 const EMPTY: Form = { fullName: "", companyName: "", email: "", phone: "", subject: "", message: "" };
@@ -184,23 +184,25 @@ export default function ContactPage() {
 
       <section className="px-5 pb-20 sm:pb-28">
         <Reveal>
-          <a
-            href="https://app.allchat.in/"
-            className="group mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-[32px] border border-black/5 bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(7,94,84,0.5)] sm:flex-row sm:items-center sm:p-10"
-          >
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-[32px] border border-black/5 bg-white p-8 lg:flex-row lg:items-center sm:p-10">
             <div className="flex items-center gap-5">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#25d366] text-white transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-110">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#25d366] text-white">
                 <WhatsAppIcon className="h-7 w-7" />
               </span>
               <div>
                 <div className="text-xl font-bold">Already a customer?</div>
-                <div className="text-[15px] text-[#4b6358]">Open your dashboard to manage chats, campaigns and settings.</div>
+                <div className="text-[15px] text-[#4b6358]">Choose the dashboard you want to open.</div>
               </div>
             </div>
-            <span className="s-btn s-btn-dark">
-              Open dashboard <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </a>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <a href={DASHBOARD_URL} className="s-btn s-btn-dark">
+                Open AllChat <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <a href={GMB_URL} className="s-btn g-btn">
+                Open AllChat GMB <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
         </Reveal>
       </section>
     </div>

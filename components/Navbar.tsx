@@ -22,9 +22,14 @@ const services = [
   { label: "AllChat GMB", text: "Google reviews, posts, ranking and bookings", href: "/gmb", icon: MapPin, tile: "bg-[#67599c]", hover: "hover:bg-[#f1eef9]", active: "bg-[#f1eef9]" },
 ];
 
-/** The two services, in the dropdown on computers and in the menu on phones. */
-function ServiceLinks({ pathname, onPick }: { pathname: string; onPick?: () => void }) {
-  return services.map((s) => (
+const dashboards = [
+  { ...services[0], text: "app.allchat.in", href: DASHBOARD_URL },
+  { ...services[1], text: "gmb.allchat.in", href: GMB_URL },
+];
+
+/** The two services or their dashboards, in the dropdowns on computers and in the menu on phones. */
+function ServiceLinks({ items = services, pathname, onPick }: { items?: typeof services; pathname: string; onPick?: () => void }) {
+  return items.map((s) => (
     <Link
       key={s.href}
       href={s.href}
@@ -50,6 +55,7 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [drop, setDrop] = useState(false);
+  const [dash, setDash] = useState(false);
   const pathname = usePathname() ?? "/";
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
@@ -59,12 +65,14 @@ export default function Navbar() {
     setScrolled(y > 20);
     const hide = y > 400 && y > prev && !open;
     setHidden(hide);
-    if (hide) setDrop(false);
+    if (hide) {
+      setDrop(false);
+      setDash(false);
+    }
   });
 
   useEffect(() => setOpen(false), [pathname]);
 
-  const dashboard = /^\/((docs|pricing)\/)?gmb/.test(pathname) ? GMB_URL : DASHBOARD_URL;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/services" && services.some((s) => s.href === pathname)));
 
   return (
@@ -147,13 +155,37 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              href={dashboard}
-              className="group hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-[#06231a] px-5 py-2.5 text-[13.5px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#075e54] hover:shadow-[0_12px_30px_-10px_rgba(7,94,84,0.7)] sm:inline-flex"
+            <div
+              className="relative hidden sm:block"
+              onMouseLeave={() => setDash(false)}
+              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setDash(false)}
+              onKeyDown={(e) => e.key === "Escape" && setDash(false)}
             >
-              Open Dashboard
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
+              <button
+                type="button"
+                onClick={() => setDash((d) => !d)}
+                aria-expanded={dash}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#06231a] px-5 py-2.5 text-[13.5px] font-semibold text-white transition-all duration-300 hover:bg-[#075e54] hover:shadow-[0_12px_30px_-10px_rgba(7,94,84,0.7)]"
+              >
+                Open Dashboard
+                <ChevronDown aria-hidden className={`h-4 w-4 transition-transform duration-300 ${dash ? "rotate-180" : ""}`} />
+              </button>
+              <AnimatePresence>
+                {dash && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute right-0 top-full w-[300px] pt-4"
+                  >
+                    <div className="rounded-3xl border border-black/[0.06] bg-white p-2.5 shadow-[0_24px_60px_-20px_rgba(6,35,26,0.35)]">
+                      <ServiceLinks items={dashboards} pathname={pathname} onPick={() => setDash(false)} />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             <button
               onClick={() => setOpen((o) => !o)}
               className="relative flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full transition hover:bg-black/5 lg:hidden"
@@ -198,9 +230,10 @@ export default function Navbar() {
                   )}
                 </motion.div>
               ))}
-              <Link href={dashboard} className="s-btn s-btn-primary mt-2 w-full">
-                Open Dashboard
-              </Link>
+              <div className="mt-2 border-t border-black/[0.06] pt-3">
+                <p className="px-4 pb-1 text-[14px] font-semibold text-[#4b6358]">Open Dashboard</p>
+                <ServiceLinks items={dashboards} pathname={pathname} />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

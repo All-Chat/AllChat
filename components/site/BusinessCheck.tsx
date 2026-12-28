@@ -9,7 +9,11 @@ export function Stars({ n, className = "h-4 w-4" }: { n: number; className?: str
   return (
     <span className="inline-flex gap-0.5" role="img" aria-label={`${n} of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={`${className} ${i <= Math.round(n) ? "fill-[#e8b65a] text-[#e8b65a]" : "fill-[#e5e2ee] text-[#e5e2ee]"}`} />
+        <span key={i} className="relative">
+          <Star className={`${className} fill-[#e5e2ee] text-[#e5e2ee]`} />
+          {/* Gold only as far as the rating goes: 4.8 fills 80% of the fifth star. */}
+          <Star className={`${className} absolute inset-0 fill-[#e8b65a] text-[#e8b65a]`} style={{ clipPath: `inset(0 ${100 - Math.min(1, Math.max(0, n - i + 1)) * 100}% 0 0)` }} />
+        </span>
       ))}
     </span>
   );
@@ -151,12 +155,12 @@ export function BusinessCheck() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-[#332e49]">{b.name}</span>
                     <span className="block truncate text-[14px] text-[#615c75]">{b.address || b.kind}</span>
+                    {b.stars > 0 && (
+                      <span className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-[#332e49]">
+                        {b.stars.toFixed(1)} <Stars n={b.stars} />
+                      </span>
+                    )}
                   </span>
-                  {b.stars > 0 && (
-                    <span className="flex items-center gap-1 text-[14px] font-semibold text-[#332e49]">
-                      {b.stars.toFixed(1)} <Star className="h-4 w-4 fill-[#e8b65a] text-[#e8b65a]" />
-                    </span>
-                  )}
                   <ArrowRight className="h-4 w-4 shrink-0 text-[#8576b9] transition-transform group-hover:translate-x-1" />
                 </button>
               ))}
