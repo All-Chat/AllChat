@@ -102,7 +102,7 @@ export const GROUPS: Group[] = [
           { type: "h", text: "Dark theme" },
           { type: "p", text: "Click the moon in the top bar to switch between the light and the dark look." },
           { type: "h", text: "Help assistant" },
-          { type: "p", text: "The robot in the corner answers questions about every page. Click the small x on it to hide it. It comes back when you refresh the page." },
+          { type: "p", text: "The robot in the corner answers questions about every page. To hide it, point at it and click the small x. It comes back when you refresh the page." },
           { type: "tip", text: "Don't see a page? It is not part of your plan, or your admin has turned it off for you." },
         ],
       },
