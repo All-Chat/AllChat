@@ -11,7 +11,6 @@ import { DASHBOARD_URL, GMB_URL, WhatsAppIcon } from "@/components/site/ui";
 const links = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
-  { label: "Pricing", href: "/pricing" },
   { label: "Docs", href: "/docs" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
