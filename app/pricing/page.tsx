@@ -72,6 +72,7 @@ const COMPARE: [string, boolean | string, boolean | string, boolean | string][] 
 
 const FAQS = [
   { q: "Is WhatsApp pricing included?", a: "No. WhatsApp Business Platform conversation charges are set by Meta and billed separately where applicable." },
+  { q: "Are AI replies included?", a: "AI replies use AI tokens, which you buy from your AllChat balance from ₹500. ₹500 gives 50 lakh tokens, enough for about 2,400 to 6,400 text replies. Without tokens the AI does not answer." },
   { q: "Can I upgrade later?", a: "Yes. You can upgrade your subscription as your business grows." },
   { q: "Do you offer a free trial?", a: "Please contact our team to learn about current trial availability." },
   { q: "Is onboarding support included?", a: "Yes. Our team provides onboarding help on all plans." },

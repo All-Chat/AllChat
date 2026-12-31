@@ -78,8 +78,8 @@ function Hero() {
         <Reveal>
           <Link href="/docs" className="group inline-flex">
             <Eyebrow>
-              <span className="sm:hidden">New: AI Agent, Drips & WhatsApp Shop</span>
-              <span className="hidden sm:inline">New: AI Agent, Drip Campaigns, WhatsApp Shop & REST API</span>
+              <span className="sm:hidden">New: AI Agent with voice notes</span>
+              <span className="hidden sm:inline">New: AI Agent with voice notes, and one number for phone & AllChat</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
             </Eyebrow>
           </Link>
@@ -212,8 +212,8 @@ const CHAPTERS = [
   {
     eyebrow: "AI Agent",
     title: "An AI teammate that never sleeps.",
-    body: "Describe your business once and the AI Agent answers questions, books appointments and hands off to your team when it should. It speaks English and Hindi.",
-    points: ["Trained on your details", "English & Hindi", "Fallback to human", "Books appointments"],
+    body: "Describe your business once and the AI Agent answers questions on WhatsApp, Instagram and Facebook. It learns from your PDF or website, listens to voice notes and speaks English, Hindi and Hinglish.",
+    points: ["Learns from PDF & website", "English, Hindi & Hinglish", "Listens to voice notes", "Fallback message"],
   },
   {
     eyebrow: "WhatsApp Shop",
@@ -471,7 +471,9 @@ const FAQS = [
   { q: "What is AllChat?", a: "AllChat is a WhatsApp Business platform developed by The Real Leads. It brings live chat, campaigns, drip sequences, workflows, an AI agent, a WhatsApp shop, appointments and lead management into one dashboard." },
   { q: "How do I connect my WhatsApp number?", a: "Open Settings in the dashboard and connect your own WhatsApp Business Account with Meta Embedded Signup. No passwords are shared with us." },
   { q: "Can my whole team use one number?", a: "Yes. Everyone works from a shared inbox. You can create sub-users with their own permissions, transfer chats and turn on automatic assignment." },
-  { q: "Does the AI Agent replace my team?", a: "No. It answers common questions and books appointments using the business details you give it, and falls back to your team with a message and support email when it can't help." },
+  { q: "Does the AI Agent replace my team?", a: "No. It answers common questions using the business details you give it, and sends your fallback message with your support email when it can't help. Your team can take over any chat." },
+  { q: "What does the AI Agent cost?", a: "It uses AI tokens, which you buy from your AllChat balance from ₹500. That is enough for about 2,400 to 6,400 text replies, depending on how much business information the AI reads. You need no AI key of your own." },
+  { q: "Can I keep the WhatsApp Business app on my phone?", a: "Yes. You can connect the number you use in the WhatsApp Business app and use it in both places. Messages you type on the phone also appear in AllChat." },
   { q: "Can I connect AllChat to my other tools?", a: "Yes. Use the REST API with an API key, or send leads in from Zapier, Make, Pabbly, n8n, Google Forms, Typeform and Jotform through an inbound webhook URL. Google Sheets and Razorpay connect natively." },
   { q: "Are WhatsApp charges included?", a: "Meta's WhatsApp conversation charges are billed separately from your AllChat plan and deducted from your balance. Every charge appears in Transactions." },
 ];

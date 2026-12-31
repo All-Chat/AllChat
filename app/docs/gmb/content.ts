@@ -196,7 +196,7 @@ export const GMB_GROUPS: Group[] = [
             ["Improve my rating", "A list of what to do first, with messages to copy."],
             ["Review poster", "A QR code to print as a poster or as small cards."],
             ["Reviews on my website", "A code that shows your reviews on your own site."],
-            ["Monthly report", "One page for each business and month, to print or save as PDF."],
+            ["Monthly report", "One page for each business and month, to print or save as PDF. Numbers that went up are green, numbers that went down are red."],
           ] },
         ],
       },
@@ -206,6 +206,7 @@ export const GMB_GROUPS: Group[] = [
         path: "Grow → Advertise",
         intro: "Get ready texts and search words for a Google ad.",
         blocks: [
+          { type: "list", items: ["Choose what the ad is for: your **website**, your **listing**, **calls**, or listing and calls together.", "Choose the search words, the area around your business and the amount for one day."] },
           { type: "p", text: "Copy them into your own Google Ads account. Where the direct connection is switched on, AllChat GMB can also make the ad for you. It is always made stopped, so nothing runs before you start it." },
           { type: "warn", text: "You pay Google directly for clicks on your ads. This is not part of your AllChat GMB plan." },
         ],
@@ -230,7 +231,7 @@ export const GMB_GROUPS: Group[] = [
         path: "Be found → Ranking",
         intro: "The map shows your place on Google Maps at different points around your business, for the words you choose.",
         blocks: [
-          { type: "list", items: ["Add the words your customers use, for example “haircut near me”.", "Watch competitors, and get an alert when their reviews or stars change clearly.", "**Compare nearby** puts you next to similar businesses around you."] },
+          { type: "list", items: ["Add the words your customers use, for example “haircut near me”. Tap the ideas made for your kind of business, or paste up to 50 at once.", "Tap the map to open it in full page, and tap a point to see who is first there.", "Watch competitors, and get an alert when their reviews or stars change clearly.", "**Compare nearby** puts you next to similar businesses around you."] },
           { type: "warn", text: "Ranking, Compare nearby and citation checks share one monthly number of Google Maps searches. A map with 9 points uses 9 of them." },
         ],
       },
@@ -241,7 +242,7 @@ export const GMB_GROUPS: Group[] = [
         intro: "Check the other places where people and search engines find you.",
         blocks: [
           { type: "cards", items: [
-            ["Citations", "Other sites that should list you. Use exactly the same name, address and phone everywhere."],
+            ["Citations", "Other sites that should list you. Use exactly the same name, address and phone everywhere. Details that differ are named, with what to fix."],
             ["Website check", "Opens your website like a visitor, and looks if Google can understand it."],
             ["AI search", "Asks an AI like a new customer would, and looks if your business is named. Needs your own AI key."],
           ] },
