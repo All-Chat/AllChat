@@ -66,7 +66,7 @@ export default function CookieConsent() {
                 We value your privacy
               </h3>
               <p className="text-sm text-gray-500 leading-relaxed">
-                We use cookies to improve your browsing experience, analyze website traffic, and enhance our services. By clicking &quot;Accept&quot;, you agree to our use of cookies.
+                We use cookies to improve our site and measure visits. Click &quot;Accept&quot; to agree.
               </p>
               <Link 
                 href="/cookie-policy" 

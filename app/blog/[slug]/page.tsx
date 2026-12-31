@@ -115,12 +115,6 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-[#FBFBF8] pb-24 text-[#0B1F1A]">
-      <style>{`
-        @keyframes bl-fade { from { opacity: 0 } to { opacity: 1 } }
-        .bl-fade { animation: bl-fade .6s ease-out both; }
-        @media (prefers-reduced-motion: reduce) { .bl-fade { animation: none; } }
-      `}</style>
-
       {/* JSON-LD schema markup for Google (unchanged) */}
       {/* Some saved markup includes its own <script> tag; strip it so the JSON-LD isn't nested. */}
       {blog.schemaMarkup && (
@@ -152,7 +146,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
       )}
 
       {/* pt-28 / pt-32 = comfortable margin below the fixed navbar */}
-      <article className="bl-fade mx-auto w-full max-w-6xl px-4 pt-28 sm:px-8 sm:pt-32">
+      <article className="s-rise mx-auto w-full max-w-6xl px-4 pt-28 sm:px-8 sm:pt-32">
         {/* ------------------------------ back link ------------------------------ */}
         <Link
           href="/blog"

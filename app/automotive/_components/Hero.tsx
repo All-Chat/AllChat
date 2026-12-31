@@ -66,8 +66,9 @@ export default function Hero({ onBookDemo }: { onBookDemo: () => void }) {
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 30, filter: 'blur(8px)' },
-          animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+          // not opacity 0: hidden text only counts as loaded when the scripts have run
+          initial: { y: 30 },
+          animate: { y: 0 },
           transition: { duration: 1.1, ease: EASE, delay },
         };
 
@@ -156,8 +157,8 @@ export default function Hero({ onBookDemo }: { onBookDemo: () => void }) {
       {/* ── Device ── */}
       <div className="relative mx-auto mt-16 max-w-6xl px-4 sm:px-8" style={{ perspective: 1600 }}>
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 120 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={reduce ? false : { y: 120 }}
+          animate={{ y: 0 }}
           transition={{ duration: 1.4, ease: EASE, delay: 0.55 }}
         >
           <motion.div style={reduce ? undefined : { rotateX, scale, y: deviceY, transformOrigin: 'center top' }} className="relative">

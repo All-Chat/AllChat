@@ -154,6 +154,14 @@
 }
 .s-btn-outline-white:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-2px); }
 
+/* Content at the top of a page. It moves but never starts invisible: hidden text only counts as loaded when the scripts have run (slow LCP). */
+.s-rise { animation: s-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes s-rise { from { transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) { .s-rise { animation: none; } }
+
+/* The lower part of a long page: phones draw it only when it comes near the screen. Give it a containIntrinsicSize (about its height on a phone) for the scrollbar until then. */
+@media (max-width: 1023px) { .s-later { content-visibility: auto; } }
+
 /* Animated underline link */
 .s-link {
   background-image: linear-gradient(currentColor, currentColor);

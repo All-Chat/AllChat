@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { Reveal } from "@/components/site/motion";
 import Link from "next/link";
 import {
   ShieldCheck, User, Building2, Users, MessageSquare, ClipboardList, 
@@ -33,15 +34,7 @@ const FadeIn: React.FC<FadeInProps> = ({ children, delay = 0, className = "" }) 
 // Premium Slide-Up Text Reveal Animation
 const AnimatedText: React.FC<FadeInProps> = ({ children, delay = 0, className = "" }) => (
   <span className="block overflow-hidden pb-2">
-    <motion.span
-      initial={{ y: "100%", opacity: 0 }}
-      whileInView={{ y: 0, opacity: 1 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`inline-block ${className}`}
-    >
-      {children}
-    </motion.span>
+    <span className={`s-rise inline-block ${className}`} style={{ animationDelay: `${delay}s` }}>{children}</span>
   </span>
 );
 
@@ -108,17 +101,17 @@ export default function PrivacyPolicyPage() {
         <div className="absolute bottom-10 right-1/4 h-80 w-80 md:h-[500px] md:w-[500px] bg-[#075E54]/5 rounded-full filter blur-[90px] md:blur-[120px] pointer-events-none"></div>
         
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 z-10 text-center">
-          <FadeIn>
+          <Reveal first>
             <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-white rounded-2xl md:rounded-3xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] border border-green-100/50 mb-6 md:mb-8">
               <ShieldCheck className="w-8 h-8 md:w-10 md:h-10 text-[#25D366]" />
             </div>
-          </FadeIn>
+          </Reveal>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-[#0B1F1A] tracking-tight mb-6 md:mb-8 leading-[1.1]">
             <AnimatedText>Privacy Policy</AnimatedText>
           </h1>
 
-          <FadeIn delay={0.2}>
+          <Reveal first delay={0.2}>
             <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
               <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-600 bg-white px-4 py-2 rounded-full border border-gray-100 shadow-sm">
                 <span className="w-2 h-2 bg-[#25D366] rounded-full"></span> Effective Date: 1 June 2026
@@ -130,7 +123,7 @@ export default function PrivacyPolicyPage() {
             <p className="text-base md:text-lg text-gray-500 leading-relaxed font-light px-4 max-w-3xl mx-auto">
               Welcome to AllChat, a product developed and operated by The Real Leads (&quot;Company&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;). Your privacy is important to us. This Privacy Policy explains how we collect, use, store, disclose, and protect information when you access or use the AllChat platform, website, applications, APIs, and related services (&quot;Services&quot;).
             </p>
-          </FadeIn>
+          </Reveal>
         </div>
       </section>
 

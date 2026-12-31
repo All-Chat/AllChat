@@ -19,8 +19,8 @@ type FadeInProps = {
 
 const FadeIn: React.FC<FadeInProps> = ({ children, delay = 0, className = "" }) => (
   <motion.div
-    initial={{ opacity: 0, y: 30 }}
-    animate={{ opacity: 1, y: 0 }}
+    initial={{ y: 30 }}
+    animate={{ y: 0 }}
     transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
     className={className}
   >

@@ -82,7 +82,7 @@ export default async function BlogsPage() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         {/* ------------------------------ masthead ------------------------------ */}
-        <header className="bl-fade border-b border-[#0B1F1A]/10 pb-10 text-center sm:pb-14">
+        <header className="s-rise border-b border-[#0B1F1A]/10 pb-10 text-center sm:pb-14">
           <p className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[#075E54]">
             The AllChat Journal
           </p>
@@ -111,7 +111,7 @@ export default async function BlogsPage() {
           <>
             {/* ---------------------------- featured post ---------------------------- */}
             {feature && (
-              <section className="bl-fade py-12 sm:py-16">
+              <section className="s-rise py-12 sm:py-16">
                 <Link
                   href={`/blog/${feature.slug}`}
                   className="group grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14"

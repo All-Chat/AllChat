@@ -35,21 +35,27 @@ export function useLite() {
   return lite;
 }
 
-/** Fade + rise when scrolled into view. */
+/** Fade + rise when scrolled into view. `first`: for the top of a page, visible before the scripts load. */
 export function Reveal({
   children,
   delay = 0,
   y = 36,
   className,
   as = "div",
+  first = false,
 }: {
   children: ReactNode;
   delay?: number;
   y?: number;
   className?: string;
   as?: "div" | "li" | "section";
+  first?: boolean;
 }) {
   const reduce = useReducedMotion();
+  if (first) {
+    const Tag = as;
+    return <Tag className={`s-rise ${className ?? ""}`} style={{ animationDelay: `${delay}s` }}>{children}</Tag>;
+  }
   const Comp = as === "li" ? motion.li : as === "section" ? motion.section : motion.div;
   return (
     <Comp
@@ -100,17 +106,28 @@ export function Stagger({
   );
 }
 
-/** Headline whose lines slide up from a mask. Pass lines as an array. */
+/** Headline whose lines slide up from a mask. Pass lines as an array. `first`: see Reveal. */
 export function LineReveal({
   lines,
   className,
   delay = 0,
+  first = false,
 }: {
   lines: ReactNode[];
   className?: string;
   delay?: number;
+  first?: boolean;
 }) {
   const reduce = useReducedMotion();
+  if (first) {
+    return (
+      <span className={`block ${className ?? ""}`}>
+        {lines.map((line, i) => (
+          <span key={i} className="s-rise block pb-[0.1em]" style={{ animationDelay: `${delay + i * 0.09}s` }}>{line}</span>
+        ))}
+      </span>
+    );
+  }
   // The trigger sits on the visible wrapper: the lines start clipped by overflow-hidden,
   // and clipped elements never report as "in view", so they would stay hidden.
   return (
@@ -345,7 +362,6 @@ export function HorizontalScroll({ children, header, dark = false }: { children:
       if (!t) return;
       setDist(Math.max(0, t.scrollWidth - window.innerWidth + 48));
     };
-    measure();
     const ro = new ResizeObserver(measure);
     if (trackRef.current) ro.observe(trackRef.current);
     window.addEventListener("resize", measure);
@@ -477,8 +493,9 @@ export function StickyStory({
 /**
  * Shows a fixed-size mock-up at its natural size when it fits, and scales it
  * down proportionally (keeping the layout height right) on narrow screens.
+ * `size` ([width, height] of the mock-up) keeps its space free until the scripts load; needed at the top of a page.
  */
-export function Fit({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Fit({ children, className = "", size }: { children: ReactNode; className?: string; size?: [number, number] }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -495,7 +512,7 @@ export function Fit({ children, className = "" }: { children: ReactNode; classNa
       setScale(s);
       setHeight(i.offsetHeight * s);
     };
-    update();
+    // The observer also reports the first size, and waits while the part is not drawn yet (.s-later)
     const ro = new ResizeObserver(update);
     ro.observe(o);
     ro.observe(i);
@@ -503,7 +520,7 @@ export function Fit({ children, className = "" }: { children: ReactNode; classNa
   }, []);
 
   return (
-    <div ref={outer} className={`relative w-full min-w-0 ${className}`} style={{ height }}>
+    <div ref={outer} className={`relative w-full min-w-0 ${className}`} style={height === undefined && size ? { aspectRatio: size.join("/"), maxHeight: size[1] } : { height }}>
       <div
         ref={inner}
         className="absolute left-1/2 top-0 w-max"

@@ -3,6 +3,7 @@
 
 import { type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { Reveal } from "@/components/site/motion";
 import Link from "next/link";
 import {
   Trash2, ShieldCheck, Mail, Clock, Lock, AlertTriangle, 
@@ -33,15 +34,7 @@ const FadeIn: React.FC<FadeInProps> = ({ children, delay = 0, className = "" }) 
 // Premium Slide-Up Text Reveal Animation
 const AnimatedText: React.FC<FadeInProps> = ({ children, delay = 0, className = "" }) => (
   <span className="block overflow-hidden pb-2">
-    <motion.span
-      initial={{ y: "100%", opacity: 0 }}
-      whileInView={{ y: 0, opacity: 1 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={`inline-block ${className}`}
-    >
-      {children}
-    </motion.span>
+    <span className={`s-rise inline-block ${className}`} style={{ animationDelay: `${delay}s` }}>{children}</span>
   </span>
 );
 
@@ -165,12 +158,12 @@ export default function DataDeletionPage() {
         </div>
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center z-10">
-          <FadeIn>
+          <Reveal first>
             <span className="inline-flex items-center bg-white/80 backdrop-blur-md text-[#075E54] px-4 py-2 rounded-full text-xs sm:text-sm font-medium mb-6 md:mb-8 border border-[#25D366]/20 shadow-[0_4px_15px_rgb(0,0,0,0.03)]">
               <span className="h-2 w-2 bg-[#25D366] rounded-full mr-2 animate-pulse"></span>
               Effective Date: 1 June 2026 | Last Updated: 1 June 2026
             </span>
-          </FadeIn>
+          </Reveal>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-6 md:mb-8 leading-tight tracking-tight">
             <AnimatedText>Data Deletion</AnimatedText> 
@@ -179,7 +172,7 @@ export default function DataDeletionPage() {
             </AnimatedText>
           </h1>
 
-          <FadeIn delay={0.2}>
+          <Reveal first delay={0.2}>
             <div className="max-w-3xl mx-auto space-y-4 text-base md:text-lg text-gray-500 leading-relaxed font-light">
               <p>
                 At AllChat, we respect your privacy and provide businesses with the ability to request deletion of eligible account information and associated data.
@@ -188,7 +181,7 @@ export default function DataDeletionPage() {
                 This page explains how businesses can request data deletion and what information may be retained for legal, operational, or security purposes.
               </p>
             </div>
-          </FadeIn>
+          </Reveal>
         </div>
       </section>
 

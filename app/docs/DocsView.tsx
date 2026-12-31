@@ -453,14 +453,14 @@ export default function DocsView({ product }: { product: Product }) {
       <section className="s-mesh relative overflow-hidden border-b border-black/5 pb-14 pt-36">
         <div className="s-grid s-mask-fade pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-4xl px-5 text-center">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
+          <motion.div initial={{ y: 16 }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
             <div className="mb-7"><ProductSwitch base="/docs" current={product} /></div>
             <h1 className="s-display text-[36px] text-[#06231a] sm:text-5xl">{doc.name} guides</h1>
             <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-[#4b6358]">
               {doc.sub}
             </p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1, ease: EASE }} className="relative z-20 mt-8">
+          <motion.div initial={{ y: 16 }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.1, ease: EASE }} className="relative z-20 mt-8">
             <SearchBox articles={flat} placeholder={doc.placeholder} onPick={go} />
           </motion.div>
         </div>

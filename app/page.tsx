@@ -15,9 +15,9 @@ function Hero() {
     <section className="s-mesh relative overflow-hidden px-5 pb-20 pt-36 sm:pt-44">
       <div className="mx-auto max-w-4xl text-center">
         <h1 className="s-display text-[36px] text-[#06231a] sm:text-5xl lg:text-[64px]">
-          <LineReveal lines={["Get found on Google.", <span key="w" className="text-[#128c7e]">Keep talking on WhatsApp.</span>]} />
+          <LineReveal first lines={["Get found on Google.", <span key="w" className="text-[#128c7e]">Keep talking on WhatsApp.</span>]} />
         </h1>
-        <Reveal delay={0.2}>
+        <Reveal first delay={0.2}>
           <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[#4b6358] sm:text-xl">
             Two products for the whole way from the first search to a regular customer. Use one, or both together.
           </p>
@@ -27,8 +27,8 @@ function Hero() {
           </div>
         </Reveal>
       </div>
-      <Reveal delay={0.25} className="mx-auto mt-16 max-w-6xl">
-        <Fit>
+      <Reveal first delay={0.25} className="mx-auto mt-16 max-w-6xl">
+        <Fit size={[1080, 661]}>
           <div className="relative w-[1080px] pb-10 pl-2">
             <div className="w-[860px] pt-14"><GmbDashboardMock /></div>
             <div className="absolute right-0 top-0"><InboxMock /></div>

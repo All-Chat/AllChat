@@ -96,7 +96,7 @@ export default function GmbPage({ offer }: { offer: Offer | null }) {
               <a href="#check" className="s-btn g-btn-ghost">Check my business</a>
             </div>
           </div>
-          <Reveal delay={0.1}><GmbDashboardMock /></Reveal>
+          <Reveal first delay={0.1}><GmbDashboardMock /></Reveal>
         </div>
       </section>
 

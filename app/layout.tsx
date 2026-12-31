@@ -44,7 +44,7 @@ export default function RootLayout({
     <html lang="en" className={`scroll-smooth ${jakarta.variable}`}>
       <head>
         {/* Google Tag Manager */}
-        <Script id="google-tag-manager" strategy="afterInteractive">
+        <Script id="google-tag-manager" strategy="lazyOnload">
           {`
             (function(w,d,s,l,i){
               w[l]=w[l]||[];

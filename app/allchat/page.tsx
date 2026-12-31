@@ -75,7 +75,7 @@ function Hero() {
       />
 
       <motion.div style={{ y: textY, opacity: textOpacity }} className="relative mx-auto max-w-5xl px-5 text-center">
-        <Reveal>
+        <Reveal first>
           <Link href="/docs" className="group inline-flex">
             <Eyebrow>
               <span className="sm:hidden">New: AI Agent with voice notes</span>
@@ -85,14 +85,14 @@ function Hero() {
           </Link>
         </Reveal>
         <h1 className="s-display text-[32px] leading-[1.15] text-[#06231a] min-[400px]:text-[36px] sm:text-5xl lg:text-[64px]">
-          <LineReveal lines={["Every conversation.", <span key="g" className="text-[#128c7e]">One WhatsApp platform.</span>]} />
+          <LineReveal first lines={["Every conversation.", <span key="g" className="text-[#128c7e]">One WhatsApp platform.</span>]} />
         </h1>
-        <Reveal delay={0.3}>
+        <Reveal first delay={0.3}>
           <p className="mx-auto mt-7 max-w-2xl text-[17px] leading-relaxed text-[#4b6358] sm:text-xl">
             Live chat, campaigns, drip sequences, AI agents, chatbots, a WhatsApp shop and appointment booking. AllChat runs your whole customer journey on the official WhatsApp Business Platform.
           </p>
         </Reveal>
-        <Reveal delay={0.4}>
+        <Reveal first delay={0.4}>
           <div className="mx-auto mt-10 flex max-w-sm flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
             <Magnetic className="w-full sm:w-auto">
               <Link href="/contact" className="s-btn s-btn-primary group w-full sm:w-auto">
@@ -117,8 +117,8 @@ function Hero() {
 
       <div className="relative mx-auto mt-16 max-w-6xl px-4 [perspective:1400px] sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 80 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 80 }}
+          animate={{ y: 0 }}
           transition={{ duration: 1.2, delay: 0.5, ease: EASE }}
         >
           <motion.div style={{ rotateX, scale, y, transformOrigin: "center top" }}>
@@ -484,21 +484,24 @@ export default function AllChatPage() {
       <Hero />
       <Ticker />
       <Statement />
-      <ProductStory />
-      <MoreFeatures />
-      <Numbers />
-      <Bento />
-      <HowItWorks />
-      <Industries />
-      <section className="bg-white px-5 py-20 sm:py-28">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.4fr]">
-          <SectionHead align="left" eyebrow="FAQ" title={<>Questions, <span className="s-grad">answered.</span></>} sub={<>Still curious? Read the <Link href="/docs" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">documentation</Link> or <Link href="/contact" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">talk to us</Link>.</>} />
-          <Reveal delay={0.1}>
-            <FAQList items={FAQS} />
-          </Reveal>
-        </div>
-      </section>
-      <CTABand title={["Ready to grow on", <span key="w" className="s-grad-light">WhatsApp?</span>]} sub="Set up in minutes. Our team helps you onboard on every plan." />
+      {/* A box of its own: the scroll scene below measures itself at once, and would make phones lay out this long part too */}
+      <div className="s-later" style={{ containIntrinsicSize: "auto 7100px" }}><ProductStory /></div>
+      <div className="s-later" style={{ containIntrinsicSize: "auto 6300px" }}>
+        <MoreFeatures />
+        <Numbers />
+        <Bento />
+        <HowItWorks />
+        <Industries />
+        <section className="bg-white px-5 py-20 sm:py-28">
+          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.4fr]">
+            <SectionHead align="left" eyebrow="FAQ" title={<>Questions, <span className="s-grad">answered.</span></>} sub={<>Still curious? Read the <Link href="/docs" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">documentation</Link> or <Link href="/contact" className="font-semibold text-[#128c7e] underline-offset-4 hover:underline">talk to us</Link>.</>} />
+            <Reveal delay={0.1}>
+              <FAQList items={FAQS} />
+            </Reveal>
+          </div>
+        </section>
+        <CTABand title={["Ready to grow on", <span key="w" className="s-grad-light">WhatsApp?</span>]} sub="Set up in minutes. Our team helps you onboard on every plan." />
+      </div>
     </div>
   );
 }

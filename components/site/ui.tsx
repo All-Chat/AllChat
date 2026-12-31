@@ -187,18 +187,18 @@ export function PageHero({
         transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
       />
       <div className="relative mx-auto max-w-5xl px-5 text-center">
-        <Reveal>
+        <Reveal first>
           <Eyebrow>{eyebrow}</Eyebrow>
         </Reveal>
         <h1 className="s-display text-[32px] leading-[1.15] text-[#06231a] min-[400px]:text-[36px] sm:text-5xl lg:text-[58px]">
-          <LineReveal lines={lines} />
+          <LineReveal first lines={lines} />
         </h1>
         {sub && (
-          <Reveal delay={0.25}>
+          <Reveal first delay={0.25}>
             <p className="mx-auto mt-7 max-w-2xl text-[17px] leading-relaxed text-[#4b6358] sm:text-xl">{sub}</p>
           </Reveal>
         )}
-        {children && <Reveal delay={0.35}>{children}</Reveal>}
+        {children && <Reveal first delay={0.35}>{children}</Reveal>}
       </div>
     </section>
   );
