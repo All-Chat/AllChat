@@ -1,8 +1,8 @@
 "use client";
 
-import { Bell, CalendarCheck, Check, Clock, GitBranch, IndianRupee, MapPin, MessageSquareText, QrCode, Reply, Star } from "lucide-react";
+import { Bell, CalendarCheck, Check, Clock, GitBranch, IndianRupee, MessageSquareText, QrCode, Reply, Star } from "lucide-react";
 import { Stars } from "./BusinessCheck";
-import { WindowFrame } from "./ui";
+import { GmbIcon, WindowFrame } from "./ui";
 
 /* All businesses, people and numbers in these pictures are examples. */
 
@@ -15,7 +15,7 @@ export function GmbDashboardMock() {
       <div className="grid text-left sm:grid-cols-[170px_1fr]">
         <aside className="hidden border-r border-[#e8e5f0] bg-[#f5f3fa] p-4 sm:block">
           <div className="mb-5 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#67599c] text-white"><MapPin className="h-3.5 w-3.5" /></span>
+            <GmbIcon className="h-6 w-6 shrink-0" />
             <span className="text-[13px] font-bold text-[#332e49]">AllChat GMB</span>
           </div>
           {MENU.map((t, i) => (

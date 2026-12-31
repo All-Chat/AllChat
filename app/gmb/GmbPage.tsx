@@ -7,7 +7,7 @@ import { BusinessCheck } from "@/components/site/BusinessCheck";
 import { CustomersMock, FlowMock, GmbDashboardMock, ProfileMock, RankMock, ReviewMock } from "@/components/site/gmbMockups";
 import { GmbPlans } from "@/components/site/GmbPlans";
 import { Fit, Reveal } from "@/components/site/motion";
-import { GMB_SIGNUP_URL } from "@/components/site/ui";
+import { GMB_SIGNUP_URL, GmbIcon } from "@/components/site/ui";
 import type { Offer } from "@/lib/gmbOffer";
 
 const ROWS: { title: string; body: string; points: string[]; Visual: ComponentType; doc: string }[] = [
@@ -86,7 +86,7 @@ export default function GmbPage({ offer }: { offer: Offer | null }) {
       <section className="g-mist px-5 pb-20 pt-36 sm:pt-44">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1fr_1.25fr]">
           <div>
-            <p className="text-[15px] font-semibold text-[#67599c]">AllChat GMB</p>
+            <p className="flex items-center gap-2.5 text-[15px] font-semibold text-[#67599c]"><GmbIcon className="h-9 w-9" /> AllChat GMB</p>
             <h1 className="s-display mt-4 text-[38px] text-[#332e49] sm:text-5xl lg:text-[58px]">Your Google business, looked after.</h1>
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-[#615c75] sm:text-lg">
               Reviews, posts, photos, ranking, bookings and payments for your Google Business Profile, in one calm dashboard.

@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
-import { ArrowRight, ArrowUpRight, ChevronDown, MapPin } from "lucide-react";
-import { DASHBOARD_URL, GMB_URL, WhatsAppIcon } from "@/components/site/ui";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { DASHBOARD_URL, GMB_URL, GmbIcon, WhatsAppIcon } from "@/components/site/ui";
 
 const links = [
   { label: "Home", href: "/" },
@@ -18,7 +18,7 @@ const links = [
 
 const services = [
   { label: "AllChat", text: "WhatsApp chats, campaigns, chatbots and shop", href: "/allchat", icon: WhatsAppIcon, tile: "bg-[#128c7e]", hover: "hover:bg-[#ecfdf3]", active: "bg-[#ecfdf3]" },
-  { label: "AllChat GMB", text: "Google reviews, posts, ranking and bookings", href: "/gmb", icon: MapPin, tile: "bg-[#67599c]", hover: "hover:bg-[#f1eef9]", active: "bg-[#f1eef9]" },
+  { label: "AllChat GMB", text: "Google reviews, posts, ranking and bookings", href: "/gmb", icon: GmbIcon, tile: "bg-[#e8f1fe]", hover: "hover:bg-[#f1eef9]", active: "bg-[#f1eef9]" },
 ];
 
 const dashboards = [
