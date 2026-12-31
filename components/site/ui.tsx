@@ -92,6 +92,19 @@ export function QuickReplies({ items }: { items: string[] }) {
 }
 
 /** Browser-window frame for dashboard mock-ups. */
+/** The logo of AllChat GMB, the same as in its dashboard */
+export function GmbIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden className={className}>
+      <path fill="#1a73f0" d="M4 13h24v14a2.500 2.500 0 0 1-2.500 2.500h-19A2.500 2.500 0 0 1 4 27z" />
+      <path fill="#1a73f0" d="M6.500 2.500H16V13a3.500 3.500 0 0 1-7 0 3.500 3.500 0 0 1-7 0v-1.500L4.200 4.300A2.500 2.500 0 0 1 6.500 2.500zM25.500 2.500H16V13a3.500 3.500 0 0 0 7 0 3.500 3.500 0 0 0 7 0v-1.500l-2.200-7.200a2.500 2.500 0 0 0-2.300-1.800z" />
+      <path fill="#fff" fillOpacity=".38" d="M6.500 2.500h4L9 13a3.500 3.500 0 0 1-7 0v-1.500L4.200 4.300A2.500 2.500 0 0 1 6.500 2.500zM16 2.500h5.500L23 13a3.500 3.500 0 0 1-7 0z" />
+      <path fill="#000" fillOpacity=".22" d="M10.500 2.500H16V13a3.500 3.500 0 0 1-7 0zM21.500 2.500h4a2.500 2.500 0 0 1 2.300 1.800l2.200 7.200V13a3.500 3.500 0 0 1-7 0z" />
+      <path fill="#fff" d="m22 18.200 1.250 2.550 2.800.4-2.030 1.980.48 2.790L22 24.600l-2.500 1.320.48-2.790-2.030-1.980 2.800-.4z" />
+    </svg>
+  );
+}
+
 export function WindowFrame({ children, url = "app.allchat.in", className = "" }: { children: ReactNode; url?: string; className?: string }) {
   return (
     <div className={`overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_40px_90px_-30px_rgba(7,94,84,0.45)] ${className}`}>
