@@ -95,12 +95,13 @@ export function QuickReplies({ items }: { items: string[] }) {
 /** The logo of AllChat GMB, the same as in its dashboard */
 export function GmbIcon({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={className}>
-      <path fill="#1a73f0" d="M4 13h24v14a2.500 2.500 0 0 1-2.500 2.500h-19A2.500 2.500 0 0 1 4 27z" />
-      <path fill="#1a73f0" d="M6.500 2.500H16V13a3.500 3.500 0 0 1-7 0 3.500 3.500 0 0 1-7 0v-1.500L4.200 4.300A2.500 2.500 0 0 1 6.500 2.500zM25.500 2.500H16V13a3.500 3.500 0 0 0 7 0 3.500 3.500 0 0 0 7 0v-1.500l-2.200-7.200a2.500 2.500 0 0 0-2.300-1.800z" />
-      <path fill="#fff" fillOpacity=".38" d="M6.500 2.500h4L9 13a3.500 3.500 0 0 1-7 0v-1.500L4.200 4.300A2.500 2.500 0 0 1 6.500 2.500zM16 2.500h5.500L23 13a3.500 3.500 0 0 1-7 0z" />
-      <path fill="#000" fillOpacity=".22" d="M10.500 2.500H16V13a3.500 3.500 0 0 1-7 0zM21.500 2.500h4a2.500 2.500 0 0 1 2.300 1.800l2.200 7.200V13a3.500 3.500 0 0 1-7 0z" />
-      <path fill="#fff" d="m22 18.200 1.250 2.550 2.800.4-2.030 1.980.48 2.790L22 24.600l-2.500 1.320.48-2.790-2.030-1.980 2.800-.4z" />
+    <svg viewBox="0 0 1038 1038" aria-hidden className={className}>
+      <rect width="1038" height="1038" rx="120" fill="#67599c" />
+      <path fill="#fff" d="M325 594A230 230 0 1 1 710 594C655 685 590 750 510 797C435 744 370 675 325 594z" />
+      <path fill="#67599c" d="M408 356H630A19 19 0 0 1 648 371L669 452A38 38 0 0 1 649 486V597A19 19 0 0 1 630 616H408A19 19 0 0 1 389 597V486A38 38 0 0 1 369 452L390 371A19 19 0 0 1 408 356z" />
+      <path fill="#d6cef5" d="M408 356H457L444 452H369L390 371A19 19 0 0 1 408 356zM519 356H582L594 452H519zM444 452H519A37.5 39 0 0 1 444 452zM594 452H669A37.5 39 0 0 1 594 452z" />
+      <path fill="#fff" fillOpacity=".19" d="M369 452H444A37.5 39 0 0 1 369 452zM519 452H594A37.5 39 0 0 1 519 452z" />
+      <path fill="#fff" d="M617 561L622 577H639L625 587L631 604L617 594L603 604L608 587L594 577H611z" />
     </svg>
   );
 }

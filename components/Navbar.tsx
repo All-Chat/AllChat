@@ -18,7 +18,7 @@ const links = [
 
 const services = [
   { label: "AllChat", text: "WhatsApp chats, campaigns, chatbots and shop", href: "/allchat", icon: WhatsAppIcon, tile: "bg-[#128c7e]", hover: "hover:bg-[#ecfdf3]", active: "bg-[#ecfdf3]" },
-  { label: "AllChat GMB", text: "Google reviews, posts, ranking and bookings", href: "/gmb", icon: GmbIcon, tile: "bg-[#e8f1fe]", hover: "hover:bg-[#f1eef9]", active: "bg-[#f1eef9]" },
+  { label: "AllChat GMB", text: "Google reviews, posts, ranking and bookings", href: "/gmb", icon: GmbIcon, tile: "bg-[#67599c] [&>svg]:h-12 [&>svg]:w-12", hover: "hover:bg-[#f1eef9]", active: "bg-[#f1eef9]" },
 ];
 
 const dashboards = [

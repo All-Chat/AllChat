@@ -319,11 +319,11 @@ export function AIAgentMock() {
         <span className="mb-0.5 flex items-center gap-1 text-[9.5px] font-semibold text-[#128c7e]">
           <Bot className="h-3 w-3" /> AI Agent
         </span>
-        We&apos;re open 10 AM – 2 PM on Sundays. Would you like me to book a slot?
+        We&apos;re open 10 AM – 2 PM on Sundays.
       </Bubble>
-      <Bubble time="21:15">Yes, 11 AM please</Bubble>
+      <Bubble time="21:15">How much is a check-up?</Bubble>
       <Bubble me time="21:15">
-        Done ✅ Your appointment is booked for <b>Sun, 11:00 AM</b>. You&apos;ll get a reminder 2 hours before.
+        A check-up is <b>₹500</b> and takes about 20 minutes.
       </Bubble>
       <Bubble time="21:16">Kya aap Hindi mein baat kar sakte hain?</Bubble>
       <Bubble me time="21:16">Haan bilkul! Main aapki kya madad kar sakta hoon? 😊</Bubble>

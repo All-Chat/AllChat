@@ -8,7 +8,7 @@ export const SITE_URL = "https://www.allchat.in";
 
 // Last time the static pages changed. Update this when you edit or add a page,
 // so search engines see a real <lastmod> instead of "now" on every request.
-export const PAGES_LAST_MODIFIED = new Date("2026-12-27T00:00:00Z");
+export const PAGES_LAST_MODIFIED = new Date("2026-12-31T00:00:00Z");
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
