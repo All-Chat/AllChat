@@ -3,25 +3,30 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import Script from "next/script";
 import { Cookie, ArrowRight, X } from "lucide-react";
+
+// Google Analytics and the Facebook Pixel come in through Tag Manager and set cookies, so it only loads after Accept.
+const GTM = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-M6ZS2WBC');`;
 
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
   useEffect(() => {
     // Check if user has already made a choice
     const consent = localStorage.getItem("allchat-cookie-consent");
-    if (!consent) {
-      // Show popup after a slight delay for a premium feel
-      const timer = setTimeout(() => {
-        setIsVisible(true);
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
+    // Show popup after a slight delay for a premium feel
+    const timer = setTimeout(() => {
+      if (!consent) setIsVisible(true);
+      else setAccepted(consent === "accepted");
+    }, consent ? 0 : 1500);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleAccept = () => {
     localStorage.setItem("allchat-cookie-consent", "accepted");
+    setAccepted(true);
     setIsVisible(false);
   };
 
@@ -31,6 +36,8 @@ export default function CookieConsent() {
   };
 
   return (
+    <>
+    {accepted && <Script id="google-tag-manager" strategy="lazyOnload">{GTM}</Script>}
     <AnimatePresence>
       {isVisible && (
         <motion.div
@@ -97,5 +104,6 @@ export default function CookieConsent() {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 }
