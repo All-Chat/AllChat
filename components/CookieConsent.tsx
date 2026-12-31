@@ -16,11 +16,11 @@ export default function CookieConsent() {
   useEffect(() => {
     // Check if user has already made a choice
     const consent = localStorage.getItem("allchat-cookie-consent");
-    // Show popup after a slight delay for a premium feel
+    // The popup slides in while the logo (Splash) still covers the page, so nothing moves afterwards
     const timer = setTimeout(() => {
       if (!consent) setIsVisible(true);
       else setAccepted(consent === "accepted");
-    }, consent ? 0 : 1500);
+    }, consent ? 0 : 300);
     return () => clearTimeout(timer);
   }, []);
 
